@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>꽃단 — 말로 고르는 꽃집</title>
+<meta name="theme-color" content="#143D2B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="6.4" r="3.1" fill="%23143D2B"/><circle cx="17.3" cy="10.2" r="3.1" fill="%23143D2B"/><circle cx="15.3" cy="16.4" r="3.1" fill="%23143D2B"/><circle cx="8.7" cy="16.4" r="3.1" fill="%23143D2B"/><circle cx="6.7" cy="10.2" r="3.1" fill="%23143D2B"/><circle cx="12" cy="11.6" r="2.1" fill="%23FBFAF7"/></svg>'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{
+  --grn:#143D2B; --grn2:#1E5C44; --grn-l:#EDF3EE; --grn-t:#5F7A6A;
+  --ink:#171916; --mut:#9A9F97; --hair:#E8E6DF; --cream:#FBFAF7;
+  --card:#FFFFFF; --note:#F3F1E9; --red:#C0392B; --red-l:#FBEDEA;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Noto Sans KR',sans-serif;background:#232724;color:var(--ink)}
+.wrap{max-width:440px;margin:0 auto;min-height:100vh;background:var(--cream);position:relative;box-shadow:0 0 60px rgba(0,0,0,.35)}
+.screen{display:none;min-height:100vh;padding-bottom:96px}
+.screen.on{display:block}
+.pad{padding:0 20px}
+h1.serif{font-family:'Noto Serif KR',serif;font-weight:700}
+button{font-family:inherit;border:0;background:none;cursor:pointer;font-size:inherit;color:inherit}
+input,select,textarea{font-family:inherit;font-size:15px;width:100%;border:1px solid var(--hair);border-radius:10px;padding:13px 14px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:none;border-color:var(--grn)}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 16px;border-bottom:1px solid var(--hair);position:sticky;top:0;background:var(--cream);z-index:5}
+.topbar .tt{font-weight:700;font-size:17px;position:absolute;left:50%;transform:translateX(-50%)}
+.iconbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px}
+.iconbtn:active{background:var(--grn-l)}
+svg.i{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;font-size:15px;min-height:48px;padding:0 18px}
+.btn.solid{background:var(--grn);color:#fff}
+.btn.solid:active{background:#0E2B1F}
+.btn.line{background:#fff;color:var(--grn);border:1.2px solid var(--grn)}
+.btn.ghost{background:#fff;color:#43463F;border:1.2px solid #C9CCC2}
+.btn.big{min-height:56px;font-size:16px;border-radius:12px}
+.btn:disabled{opacity:.45}
+.chip{display:inline-flex;align-items:center;padding:9px 14px;border-radius:10px;border:1px solid var(--hair);background:#fff;font-size:13px;font-weight:500;color:#43463F;min-height:44px}
+.chip.on{background:var(--grn-l);border-color:var(--grn);color:var(--grn);font-weight:700}
+.card{background:var(--card);border:1px solid var(--hair);border-radius:16px}
+.note{background:var(--note);border-radius:10px;padding:10px 14px;font-size:12px;color:#6B6F66;line-height:1.5}
+.badge{display:inline-block;background:var(--grn-l);color:var(--grn);font-size:11px;font-weight:500;border-radius:8px;padding:5px 10px}
+.mut{color:var(--mut)} .sm{font-size:12px} .xs{font-size:11px}
+/* 하단 탭 */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#fff;border-top:1px solid var(--hair);display:flex;z-index:20;padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0 12px;font-size:10px;font-weight:500;color:#C2C4BC}
+.tabbar button.on{color:var(--grn);font-weight:700}
+/* 홈 */
+.home-greet{padding:20px 20px 0;display:flex;justify-content:space-between;align-items:flex-start}
+.wchip{display:inline-flex;align-items:center;gap:6px;background:var(--grn-l);color:var(--grn);font-size:11px;font-weight:500;border-radius:999px;padding:5px 12px;margin-top:8px}
+.maincard{margin:16px 20px 0;border-radius:18px;overflow:hidden;background:#fff;border:1px solid var(--hair);box-shadow:0 8px 20px rgba(26,30,26,.08)}
+.maincard .photo{height:140px;background:url('img/hero.png') center 30%/cover;position:relative}
+.maincard .photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,23,15,0) 30%,rgba(5,23,15,.62))}
+.maincard .photo .cap{position:absolute;left:16px;bottom:12px;color:#fff;font-weight:700;font-size:16px;z-index:1}
+.maincard .body{padding:12px 16px 16px}
+.maincard .info{font-size:11px;color:#6B6F66;line-height:1.5;margin-bottom:12px}
+.maincard .btns{display:flex;gap:8px}
+.maincard .btns .btn{flex:1;min-height:44px;font-size:13px}
+.quick{display:flex;justify-content:space-between;padding:26px 32px 0}
+.quick button{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:11px;font-weight:500;color:#43463F}
+.quick .circ{width:54px;height:54px;border-radius:50%;background:#fff;border:1px solid var(--hair);display:flex;align-items:center;justify-content:center;color:var(--grn2)}
+.banner{margin:24px 20px 0;background:var(--grn);border-radius:16px;padding:14px 20px;display:flex;align-items:center;gap:16px;color:#fff;position:relative;overflow:hidden}
+.banner .num{font-size:32px;font-weight:900;letter-spacing:-1px}
+.banner .t1{font-size:14px;font-weight:700}
+.banner .t2{font-size:11px;color:#A8D4BE;margin-top:2px}
+.banner .deco{position:absolute;right:-28px;top:-28px;width:110px;height:110px;border-radius:50%;background:var(--grn2)}
+.banner .deco svg{position:absolute;left:30px;top:52px}
+.sechead{display:flex;justify-content:space-between;align-items:center;padding:28px 20px 10px}
+.sechead b{font-size:15px}
+.prow{margin:0 20px 10px;background:#fff;border:1px solid var(--hair);border-radius:14px;display:flex;align-items:center;gap:14px;padding:6px;text-align:left;width:calc(100% - 40px)}
+.prow img{width:44px;height:44px;border-radius:10px;object-fit:cover}
+.prow .nm{font-size:13px;font-weight:500}
+.prow .st{font-size:10px;color:var(--grn-t)}
+.prow .pr{margin-left:auto;font-weight:700;font-size:14px;padding-right:10px}
+/* 챗봇 */
+.chat{padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.datechip{align-self:center;background:#EFEDE6;color:var(--mut);font-size:10px;font-weight:500;border-radius:8px;padding:4px 14px}
+.brow{display:flex;gap:8px;align-items:flex-start}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--grn);display:flex;align-items:center;justify-content:center;flex:none}
+.bub{max-width:76%;border-radius:14px;padding:10px 14px;font-size:13px;line-height:1.5}
+.bub.bot{background:#fff;border:1px solid var(--hair);border-top-left-radius:4px}
+.bub.me{background:var(--grn);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.wcard{background:var(--grn-l);border-radius:10px;padding:8px 12px;display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.wcard b{font-size:12px;color:var(--grn);display:block}
+.wcard span{font-size:11px;color:var(--grn-t)}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap;padding-left:38px}
+.typing{display:inline-flex;gap:5px;padding:14px 16px;background:#fff;border:1px solid var(--hair);border-radius:14px;border-top-left-radius:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:#C2C4BC;animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{0%,100%{opacity:.3}50%{opacity:1}}
+.inputbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:var(--cream);border-top:1px solid var(--hair);padding:14px 16px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:20}
+.inputbar input{border-radius:12px;flex:1}
+.inputbar .mic{width:48px;height:48px;flex:none;border-radius:12px;background:var(--grn);color:#fff;display:flex;align-items:center;justify-content:center}
+/* 추천 결과 */
+.lead{padding:18px 20px 4px}
+.lead b{font-size:17px}
+.lead .sub{font-size:12px;color:var(--mut);margin-top:4px}
+.r1card{margin:14px 20px 0;border-radius:16px;overflow:hidden;background:#fff;border:1px solid var(--hair);box-shadow:0 8px 20px rgba(26,30,26,.07)}
+.r1card .photo{height:150px;background-size:cover;background-position:center;position:relative}
+.r1card .rank{position:absolute;left:12px;top:12px;background:var(--grn);color:#fff;font-size:11px;font-weight:700;border-radius:8px;padding:4px 11px}
+.r1card .body{padding:12px 16px 16px}
+.r1card .nm{font-weight:700;font-size:15px}
+.r1card .pr{font-size:12px;font-weight:500;color:var(--grn-t);margin:3px 0 10px}
+.r1card .why{background:var(--note);border-radius:10px;padding:8px 14px;font-size:11px;color:#6B6F66;line-height:1.5;margin-bottom:12px}
+.rsmall{margin:12px 20px 0;background:#fff;border:1px solid var(--hair);border-radius:14px;display:flex;align-items:center;gap:12px;padding:8px;width:calc(100% - 40px);text-align:left}
+.rsmall img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.rsmall .go{margin-left:auto;color:var(--grn);font-weight:500;font-size:12px;padding-right:10px}
+.actbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:var(--cream);border-top:1px solid var(--hair);padding:14px 20px calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:20}
+.actbar .btn{flex:1}
+/* 상품 상세 */
+.pphoto{height:300px;background-size:cover;background-position:center;border-radius:0 0 24px 24px;position:relative}
+.pphoto .back{position:absolute;left:16px;top:14px;width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:center}
+.pbody{padding:22px 24px 120px}
+.pbody h1{font-size:21px}
+.prline{display:flex;align-items:center;justify-content:space-between;margin:8px 0 14px}
+.prline .pr{font-size:19px;font-weight:700}
+.optrow{display:flex;gap:10px;margin:10px 0 18px}
+.optrow .chip{flex:1;justify-content:center}
+.lbl{font-size:13px;font-weight:700;margin:16px 0 8px}
+/* 주문서/폼 */
+.form{padding:14px 20px 120px}
+.frow{margin-bottom:14px}
+.frow label{display:block;font-size:11px;font-weight:500;color:var(--mut);margin-bottom:5px}
+.methods{display:flex;gap:10px;margin-bottom:16px}
+.mcard{flex:1;border:1px solid var(--hair);border-radius:12px;background:#fff;padding:13px;text-align:left}
+.mcard.on{background:var(--grn-l);border:1.3px solid var(--grn)}
+.mcard b{display:block;font-size:13px;margin-top:6px}
+.mcard.on b{color:var(--grn)}
+.mcard span{font-size:10px;color:var(--mut)}
+.mcard.on span{color:var(--grn-t)}
+.timechips{display:flex;gap:8px}
+/* 완료 */
+.done{padding:70px 24px 40px;text-align:center}
+.done .ck{width:72px;height:72px;border-radius:20px;background:var(--grn);display:inline-flex;align-items:center;justify-content:center;margin-bottom:22px}
+.done h1{font-size:23px}
+.done .no{color:var(--mut);font-size:13px;margin:8px 0 22px}
+.steps{display:flex;justify-content:center;gap:8px;margin-bottom:24px}
+.steps span{font-size:12px;border-radius:8px;padding:6px 14px;border:1px solid var(--hair);background:#fff;color:var(--mut)}
+.steps span.on{background:var(--grn);border-color:var(--grn);color:#fff;font-weight:700}
+.ordcard{background:#fff;border:1px solid var(--hair);border-radius:14px;padding:14px;text-align:left;display:flex;gap:14px;align-items:flex-start}
+.ordcard img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+/* 주문내역 */
+.ocard{margin:14px 20px 0;background:#fff;border-radius:14px;padding:14px;border:1px solid var(--hair)}
+.ocard.live{border:1.2px solid var(--grn)}
+.ocard .head{display:flex;gap:12px;align-items:center}
+.ocard img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.ocard .btns{display:flex;gap:8px;margin-top:12px}
+.ocard .btns .btn{flex:1;min-height:42px;font-size:13px}
+.stepchips{display:flex;gap:6px;margin:12px 0 8px;flex-wrap:wrap}
+.stepchips span{font-size:11px;border-radius:8px;padding:5px 12px;background:var(--note);color:var(--mut)}
+.stepchips span.on{background:var(--grn);color:#fff;font-weight:700}
+/* 관리법 */
+.carecard{margin:0 20px 10px;background:#fff;border:1px solid var(--hair);border-radius:12px;padding:12px 16px}
+.carecard b{font-size:13px}
+.carecard p{font-size:11px;color:#6B6F66;margin-top:3px}
+/* 내 정보 */
+.merow{margin:0 20px 8px;background:#fff;border:1px solid var(--hair);border-radius:10px;padding:14px;display:flex;justify-content:space-between;align-items:center;width:calc(100% - 40px);text-align:left}
+.merow b{font-size:13px}
+.merow span{font-size:11px;color:var(--mut);text-align:right;max-width:55%}
+/* 시트/모달/토스트 */
+.dim{position:fixed;inset:0;background:rgba(10,14,11,.5);z-index:40;display:none}
+.dim.on{display:block}
+.sheet{position:fixed;bottom:0;left:50%;transform:translate(-50%,105%);width:100%;max-width:440px;background:var(--cream);border-radius:28px 28px 0 0;padding:14px 24px calc(28px + env(safe-area-inset-bottom));z-index:50;transition:transform .25s}
+.sheet.on{transform:translate(-50%,0)}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#D8D6CD;margin:0 auto 20px}
+.sheet h2{font-size:18px;margin-bottom:6px}
+.sheet .desc{font-size:13px;color:#6B6F66;margin-bottom:16px;line-height:1.5}
+.sheet .btn{width:100%;margin-bottom:10px;border-radius:999px}
+.confirm{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px}
+.confirm.on{display:flex}
+.confirm .box{background:var(--cream);border-radius:22px;padding:26px;width:100%;max-width:360px}
+.confirm h2{font-size:18px;margin-bottom:8px}
+.confirm .desc{font-size:13px;color:#6B6F66;line-height:1.55;margin-bottom:18px}
+.confirm .btns{display:flex;gap:10px}
+.confirm .btns .btn{flex:1;border-radius:999px}
+.toast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%) translateY(20px);background:#17201B;color:#fff;border-radius:999px;padding:14px 20px;display:flex;align-items:center;gap:10px;font-size:13px;z-index:60;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast .ok{width:24px;height:24px;border-radius:50%;background:#2E8B64;display:flex;align-items:center;justify-content:center}
+.toast .undo{color:#A8D4BE;font-weight:700;margin-left:6px;pointer-events:auto}
+/* 첫 진입 */
+.welcome{padding:110px 32px 40px;text-align:center}
+.welcome .logo{display:inline-flex;align-items:center;gap:8px;margin-bottom:14px}
+.welcome h1{font-size:26px}
+.welcome p{font-size:14px;color:#6B6F66;line-height:1.6;margin:10px 0 26px}
+.welcome .photo{height:170px;border-radius:16px;background:url('img/basket.png') center/cover;margin-bottom:26px}
+.empty{padding:80px 32px;text-align:center}
+.empty b{font-size:15px}
+.empty p{font-size:12px;color:#6B6F66;margin:8px 0 18px;line-height:1.5}
+.brand{font-weight:900;letter-spacing:-1px}
+/* ===== 폴리시 레이어 ===== */
+body{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;letter-spacing:-0.01em}
+.btn{transition:transform .12s,filter .15s}
+.btn:active{transform:scale(.96)}
+.btn.solid:hover{filter:brightness(1.1)}
+.prow,.merow,.ocard,.maincard{transition:transform .12s}
+.prow:active,.merow:active{transform:scale(.98)}
+.screen.on{animation:fu .35s cubic-bezier(.2,.7,.3,1) both}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.quick button .circ{transition:transform .15s,background .15s}
+.quick button:active .circ{transform:scale(.88)}
+input:focus,textarea:focus{box-shadow:0 0 0 3px rgba(20,61,43,.12)}
+.sheet{transition:transform .28s cubic-bezier(.2,.7,.3,1)}
+.confirm .box{animation:fu .25s both}
+.stepchips span{transition:background .2s,color .2s}
+.tabbar button{transition:color .15s}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<div class="dim" id="dim" onclick="closeOverlays()"></div>
+<div class="sheet" id="sheet"></div>
+<div class="confirm" id="confirm"></div>
+<div class="toast" id="toast"></div>
+<script src="../config.js"></script>
+<script>
+/* ===== 아이콘 (스트로크 SVG) ===== */
+const I={
+home:'<svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>',
+chat:'<svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.8-3.2A8.5 8.5 0 1 1 21 11.5z"/></svg>',
+receipt:'<svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/><path d="M9 8h6M9 12h6"/></svg>',
+user:'<svg class="i" width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5c1.4-3.6 5-4.6 7.5-4.6s6.1 1 7.5 4.6"/></svg>',
+bell:'<svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M6 10a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 14 6 10z"/><path d="M10.5 19.5a1.8 1.8 0 0 0 3 0"/></svg>',
+back:'<svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+mic:'<svg class="i" width="20" height="20" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+rain:'<svg class="i" width="16" height="16" viewBox="0 0 24 24"><path d="M7 15a5 5 0 1 1 1-9.9A6 6 0 0 1 19 8a4 4 0 0 1-1 7.9H7z"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/></svg>',
+store:'<svg class="i" width="24" height="24" viewBox="0 0 24 24"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M10 20v-6h4v6"/></svg>',
+gift:'<svg class="i" width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M12 9v11M4 13h16M12 9c-1.8 0-4.5-.6-4.5-2.8C7.5 4.6 9 4 10 4.6c1.3.8 2 2.8 2 4.4zm0 0c1.8 0 4.5-.6 4.5-2.8C16.5 4.6 15 4 14 4.6c-1.3.8-2 2.8-2 4.4z"/></svg>',
+ribbon:'<svg class="i" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4.5"/><path d="M9.5 12.2 7 21l5-2.6L17 21l-2.5-8.8"/></svg>',
+cap:'<svg class="i" width="24" height="24" viewBox="0 0 24 24"><path d="M2.5 9.5 12 5l9.5 4.5L12 14 2.5 9.5z"/><path d="M6.5 11.5V16c0 1.4 2.5 2.6 5.5 2.6s5.5-1.2 5.5-2.6v-4.5M21 10v4.5"/></svg>',
+phone:'<svg class="i" width="18" height="18" viewBox="0 0 24 24"><path d="M5 4h4l1.5 4L8 10a12 12 0 0 0 6 6l2-2.5 4 1.5v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+truck:'<svg class="i" width="22" height="22" viewBox="0 0 24 24"><path d="M2 6h11v10H2zM13 9h4l3 3v4h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/></svg>',
+check:'<svg class="i" width="30" height="30" viewBox="0 0 24 24" style="stroke:#fff;stroke-width:2.2"><path d="M4.5 12.5l5 5L19.5 7"/></svg>',
+checkS:'<svg class="i" width="13" height="13" viewBox="0 0 24 24" style="stroke:#fff;stroke-width:2.4"><path d="M4.5 12.5l5 5L19.5 7"/></svg>',
+flower:'<svg width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="6.4" r="3.1" fill="#fff"/><circle cx="17.3" cy="10.2" r="3.1" fill="#fff"/><circle cx="15.3" cy="16.4" r="3.1" fill="#fff"/><circle cx="8.7" cy="16.4" r="3.1" fill="#fff"/><circle cx="6.7" cy="10.2" r="3.1" fill="#fff"/><circle cx="12" cy="11.6" r="2.1" fill="#143D2B"/></svg>',
+flowerG:'<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="6.4" r="3.1" fill="#143D2B"/><circle cx="17.3" cy="10.2" r="3.1" fill="#143D2B"/><circle cx="15.3" cy="16.4" r="3.1" fill="#143D2B"/><circle cx="8.7" cy="16.4" r="3.1" fill="#143D2B"/><circle cx="6.7" cy="10.2" r="3.1" fill="#143D2B"/><circle cx="12" cy="11.6" r="2.1" fill="#FBFAF7"/></svg>'};
+
+/* ===== 데이터 ===== */
+const SHOP={name:'늘푸른화원',tel:'054-000-0000',city:'김천'};
+/* 날씨 — 실연동(Open-Meteo, 키 불필요·김천 좌표) · 실패 시 데모값. 정식 버전은 기상청 단기예보 API로 교체 */
+const WEATHER={desc:'비',hint:'실내용 추천',rain:70,t:null,live:false};
+function wxDesc(c){return c===0?'맑음':c<=3?'구름 조금':c<=48?'흐림':c<=67?'비':c<=77?'눈':c<=82?'소나기':'눈·비'}
+function wxP(){return WEATHER.desc==='비'||WEATHER.desc==='소나기'?'비 오는 날':WEATHER.desc==='눈'?'눈 오는 날':WEATHER.desc+' 날'}
+/* 제철·꽃 수명(기온 반영) — 데모 보정값, 정식은 aT 월별 출하량 기반 */
+function inSeason(p){return p.season?p.season.includes(new Date().getMonth()+1):null}
+function vaseDays(p){
+ if(!p.vase)return null;
+ let d=p.vase;const t=WEATHER.t;
+ if(t!=null){if(t<=5)d+=2;else if(t<=15)d+=1;else if(t>24)d-=1}
+ return Math.max(2,d);
+}
+function seasonChip(p){
+ if(inSeason(p)===true)return '<span class="badge" style="background:#E9F1EB;color:#143D2B">지금이 제철</span>';
+ if(inSeason(p)===false)return '<span class="badge" style="background:#FAF3E3;color:#9A6A1B">제철 아님 — 온실 물량</span>';
+ return '';
+}
+fetch('https://api.open-meteo.com/v1/forecast?latitude=36.1398&longitude=128.1136&current=temperature_2m,weather_code&daily=precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1')
+ .then(r=>r.json()).then(j=>{
+  WEATHER.t=Math.round(j.current.temperature_2m);WEATHER.desc=wxDesc(j.current.weather_code);
+  WEATHER.rain=j.daily.precipitation_probability_max[0];WEATHER.live=true;
+  WEATHER.hint=(WEATHER.desc==='비'||WEATHER.rain>=50)?'실내용 추천':'생화 컨디션 좋음';
+  render();
+ }).catch(()=>{});
+const PRODUCTS=[
+ {id:'p1',nm:'화이트앤그린 바구니',pr:49000,img:'img/basket.png',make:2,tags:['개업','기념일'],mood:['차분한 분위기','잘 몰라요'],indoor:true,vase:7,
+  desc:'리시안셔스 · 소국 · 유칼립투스 — 실내에서 7일 이상 싱싱해요.',
+  why:'비에 강한 리시안셔스 + 개업의 깨끗한 시작',
+  care:[['물은 2일에 한 번','바구니 스펀지가 마르지 않게 컵 반 컵'],['직사광선·에어컨 바람 피하기','리시안셔스는 바람에 약해요'],['시든 꽃은 바로 빼기','옆 꽃까지 빨리 시들어요']]},
+ {id:'p2',nm:'해피트리 개업 화분',pr:55000,img:'img/tree.png',make:3,tags:['개업'],mood:['차분한 분위기','잘 몰라요'],indoor:true,
+  desc:'해피트리(파키라) — 관리가 쉬워 오래 키우는 선물로 좋아요.',
+  why:'오래 키우는 선물 — 관리 쉬움',
+  care:[['물은 흙이 마르면 듬뿍','겉흙 2~3cm 마르면 주세요'],['밝은 간접광','직사광선은 잎이 타요'],['통풍 좋은 곳','과습만 조심하면 오래 가요']]},
+ {id:'p3',nm:'옐로 프리지아 다발',pr:45000,img:'img/freesia.png',make:1,tags:['기념일','졸업·수능','개업'],mood:['밝고 캐주얼'],indoor:false,vase:6,season:[12,1,2,3,4],
+  desc:'향기 좋은 프리지아 — 밝은 자리에 활기를 더해요.',
+  why:'밝은 가게 분위기라면',
+  care:[['물은 매일 갈아주기','줄기 끝을 사선으로 잘라 주세요'],['서늘한 곳에 두기','향이 더 오래 가요'],['시든 송이는 따 주기','다음 봉오리가 핍니다']]},
+ {id:'p4',nm:'프리지아 합격 부케',pr:25000,img:'img/freesia.png',make:4,tags:['졸업·수능'],mood:['밝고 캐주얼','잘 몰라요'],indoor:false,vase:6,season:[12,1,2,3,4],
+  desc:'합격 기원 미니 부케 — 수능·졸업 선물로 인기예요.',
+  why:'합격 기원의 밝은 노란색',
+  care:[['물은 매일 갈아주기','줄기 끝을 사선으로 잘라 주세요'],['서늘한 곳에 두기','향이 더 오래 가요'],['드라이플라워로','거꾸로 말리면 오래 간직해요']]}];
+/* 이달의 행사 배너(월별 자동 교체) — 할인율은 운영 시 사장님이 정하는 값 */
+const PROMO=({2:{p:'10%',t:'졸업 꽃다발 예약 할인',s:'졸업식 3일 전까지 예약하면'},5:{p:'10%',t:'어버이날 바구니 예약',s:'5월 6일까지 예약하면'},
+ 11:{p:'20%',t:'수능 꽃다발 예약 할인',s:'수능 전날까지 예약하면'},12:{p:'10%',t:'연말 꽃다발 예약 할인',s:'12월 23일까지 예약하면'}})[new Date().getMonth()+1]
+ ||{p:'10%',t:'첫 주문 예약 할인',s:'하루 전까지 예약하면'};
+const BUDGETS=[['3만원대',0,39999],['5만원대',40000,69999],['10만원 이상',70000,999999]];
+
+/* ===== 저장소 ===== */
+const store={
+ get(k,d){try{const v=localStorage.getItem('kkotdan_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){try{localStorage.setItem('kkotdan_'+k,JSON.stringify(v))}catch(e){}}};
+/* ===== 서버 연결 (구글 시트 서버 — 없으면 데모 모드) ===== */
+const KK={url:(window.KK_SERVER||'').trim(),t:0,on:false};
+function kkPost(b){return fetch(KK.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(r=>r.json())}
+function kkBusy(){try{return document.getElementById('dim').classList.contains('on')||/INPUT|TEXTAREA/.test(document.activeElement.tagName)}catch(e){return false}}
+function seed(){
+ if(KK.url)return; // 진짜 서버 모드에서는 데모 주문을 만들지 않음
+ if(!store.get('seeded')){
+  store.set('orders',[{no:'2026-1102-0007',pid:'p1',nm:'화이트앤그린 바구니',total:52000,method:'당일 배송',addr:'김천시 평화동 ○○상가 1층',time:'14~16시',status:'완료',created:'2026-11-02',ribbon:'축 개업'}]);
+  store.set('seeded',1);
+ }}
+seed();
+function orders(){return store.get('orders',[])}
+function saveOrders(o,local){
+ const prev=store.get('orders',[]);
+ store.set('orders',o);
+ if(KK.url&&!local){ // 새로 생긴 주문은 서버에 올림
+  const had={};prev.forEach(x=>had[x.no]=1);
+  o.filter(x=>!had[x.no]).forEach(x=>kkPost({a:'addOrder',o:x}).catch(()=>{}));
+ }
+}
+/* 서버에서 재고·후기·내 주문 상태 받아오기 */
+async function kkPull(){
+ if(!KK.url)return;
+ try{
+  const r=await fetch(KK.url+'?a=pub&t='+KK.t).then(x=>x.json());
+  let chg=false;
+  if(r.ok){
+   (r.kv||[]).forEach(row=>{try{localStorage.setItem('kkotdan_'+row.id,JSON.stringify(row.v));chg=true}catch(e){}});
+   if((r.reviews||[]).length){
+    const rv=reviews();const had={};rv.forEach(x=>had[x.id]=1);
+    r.reviews.forEach(row=>{if(!had[row.id])rv.unshift(row.v)});
+    saveReviews(rv,true);chg=true;
+   }
+   KK.t=r.t;KK.on=true;
+  }
+  const ids=orders().map(x=>x.no);
+  if(ids.length){
+   const m=await kkPost({a:'myOrders',ids});
+   if(m.ok){
+    const cur=orders();const byId={};(m.rows||[]).forEach(row=>byId[row.id]=row.v);
+    let och=false;
+    const next=cur.map(x=>{const srv=byId[x.no];if(srv&&JSON.stringify(srv)!==JSON.stringify(x)){och=true;return srv}return x});
+    if(och){saveOrders(next,true);chg=true}
+   }
+  }
+  if(chg&&!kkBusy())render();
+ }catch(e){KK.on=false}
+}
+if(KK.url){kkPull();setInterval(kkPull,12000)}
+/* 오늘 제작 가능 수량 — 관리자 화면과 실시간 공유 */
+function syncStock(){
+ let s=null;try{s=JSON.parse(localStorage.getItem('kkotdan_stock'))}catch(e){}
+ if(s){PRODUCTS.forEach(p=>{if(s[p.id]!=null)p.make=s[p.id]})}
+ else saveStock();
+ // 관리자 상품 설정(가격·판매 중지) 반영
+ let ov=null;try{ov=JSON.parse(localStorage.getItem('kkotdan_products'))}catch(e){}
+ if(ov)PRODUCTS.forEach(p=>{const o=ov[p.id];if(o){if(o.pr>0)p.pr=o.pr;if(o.off)p.make=0}});
+}
+/* 매장 정보(관리자가 입력 — 전 기기 공유) */
+function shopInfo(){try{return JSON.parse(localStorage.getItem('kkotdan_shopinfo'))||{}}catch(e){return {}}}
+function shopSheet(){
+ const s=shopInfo();
+ openSheet(`<h2>매장 안내</h2>
+  <div class="desc">${SHOP.name} · ${SHOP.city}</div>
+  <div style="display:flex;flex-direction:column;gap:12px;margin:14px 0 18px;font-size:14px;line-height:1.6">
+   <div><b>주소</b><br><span style="color:#55594F">${s.addr||'매장 주소는 준비 중이에요 — 전화로 물어봐 주세요'}</span></div>
+   <div><b>영업시간</b><br><span style="color:#55594F">${s.hours||'전화로 확인해 주세요'}</span></div>
+   ${s.bank?`<div><b>계좌이체</b><br><span style="color:#55594F">${s.bank}</span></div>`:''}
+  </div>
+  ${s.tel?`<a class="btn solid big" style="width:100%;text-decoration:none;display:flex;justify-content:center" href="tel:${s.tel.replace(/\D/g,'')}">전화하기 — ${s.tel}</a>`:''}
+  ${s.addr?`<a class="btn ghost big" style="width:100%;text-decoration:none;display:flex;justify-content:center;margin-top:10px" target="_blank" href="https://map.naver.com/p/search/${encodeURIComponent(s.addr)}">네이버 지도에서 길찾기</a>`:''}`);
+}
+function saveStock(){
+ const o={};PRODUCTS.forEach(p=>o[p.id]=p.make);
+ try{localStorage.setItem('kkotdan_stock',JSON.stringify(o))}catch(e){}
+}
+syncStock();
+
+/* ===== 라우터 ===== */
+const wrap=document.getElementById('wrap');
+const routes={};
+function go(h){location.hash=h}
+function render(){
+ syncStock();
+ const h=location.hash||'#/';
+ const first=!store.get('visited');
+ if(first&&h==='#/'){renderWelcome();return}
+ const [_,name,arg]=h.split('/');
+ const fn=routes[name||'']||routes[''];
+ wrap.innerHTML='';closeOverlays(true);
+ fn(arg);
+ window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',render);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+/* ===== 공통 조각 ===== */
+function tabbar(on){
+ return `<nav class="tabbar">
+  <button class="${on==0?'on':''}" onclick="go('#/')">${I.home}<span>홈</span></button>
+  <button class="${on==1?'on':''}" onclick="go('#/chat')">${I.chat}<span>꽃 추천</span></button>
+  <button class="${on==2?'on':''}" onclick="go('#/orders')">${I.receipt}<span>주문</span></button>
+  <button class="${on==3?'on':''}" onclick="go('#/me')">${I.user}<span>MY</span></button></nav>`}
+function topbar(title,backTo,right){
+ return `<div class="topbar">
+  <button class="iconbtn" onclick="${backTo?`go('${backTo}')`:'history.back()'}">${I.back}</button>
+  <span class="tt">${title}</span>
+  <span class="iconbtn">${right||''}</span></div>`}
+function fmt(n){return n.toLocaleString('ko-KR')+'원'}
+function makeBadge(p){return p.make>0?`<span class="badge">오늘 제작 ${p.make}건 가능</span>`:`<span class="badge" style="background:#F0EFEA;color:#9A9F97">오늘 제작 마감 — 내일 예약</span>`}
+
+/* ===== 첫 진입 ===== */
+function renderWelcome(){
+ wrap.innerHTML=`<section class="screen on welcome">
+  <div class="logo">${I.flowerG}<span class="brand" style="font-size:22px">꽃단</span></div>
+  <h1 class="serif">고민은 말로 하세요</h1>
+  <p>오늘 날씨에 맞는 꽃을<br>3초 만에 골라 드려요.</p>
+  <div class="photo"></div>
+  <button class="btn solid big" style="width:100%" onclick="firstStart()">시작하기</button>
+  <button class="btn" style="width:100%;color:var(--mut);font-weight:500;font-size:13px;margin-top:6px" onclick="firstStart(true)">둘러보기 (가입 없이)</button>
+ </section>`;
+}
+function firstStart(browse){
+ store.set('visited',1);store.set('entry',browse?'browse':'start');
+ openSheet(`<h2>주문 소식만 알려 드릴게요</h2>
+  <div class="desc">주문 확인·배송 출발 알림에만 씁니다.<br>광고는 따로 물어보고 보내요.</div>
+  <button class="btn solid big" onclick="allowNoti(1)">알림 허용</button>
+  <button class="btn ghost big" onclick="allowNoti(0)">나중에</button>`);
+}
+function allowNoti(v){store.set('noti',v);closeOverlays();render()}
+
+/* ===== 홈 ===== */
+routes['']=function(){
+ wrap.innerHTML=`<section class="screen on">
+  <div class="home-greet">
+   <div>
+    <b style="font-size:18px">안녕하세요, <span class="brand">꽃단</span>입니다</b>
+    <div><span class="wchip">${I.rain} ${SHOP.city} ${WEATHER.live?WEATHER.t+'° ':''}${WEATHER.desc} · ${WEATHER.hint}</span></div>
+   </div>
+   <button class="iconbtn" onclick="go('#/noti')">${I.bell}</button>
+  </div>
+  ${liveStrip()}
+  <div class="maincard">
+   <div class="photo"><span class="cap">오늘의 꽃 추천</span></div>
+   <div class="body">
+    <div class="info">${wxP()} · ${(WEATHER.desc==='비'||WEATHER.rain>=50)?'실내에서 7일 이상 가는 꽃 위주':'오늘 컨디션 좋은 생화 위주'} · 오늘 제작 ${PRODUCTS.reduce((a,p)=>a+p.make,0)}건 가능 · 당일배송 마감 14:00</div>
+    <div class="btns">
+     <button class="btn solid" onclick="go('#/chat')">${I.mic} 말로 추천받기</button>
+     <button class="btn line" onclick="go('#/list')">상품 보기</button>
+    </div>
+   </div>
+  </div>
+  <div class="quick">
+   ${[['store','개업'],['gift','기념일'],['ribbon','근조'],['cap','졸업·수능']].map(q=>
+    `<button onclick="quickGo('${q[1]}')"><span class="circ">${I[q[0]]}</span>${q[1]}</button>`).join('')}
+  </div>
+  <div class="banner">
+   <span class="num">${PROMO.p}</span>
+   <div><div class="t1">${PROMO.t}</div><div class="t2">${PROMO.s}</div></div>
+   <span class="deco">${I.flower.replace('width="18" height="18"','width="30" height="30"')}</span>
+  </div>
+  <div class="sechead"><b>지금 많이 찾는 꽃</b><button class="sm mut" onclick="go('#/list')">전체 ›</button></div>
+  ${PRODUCTS.slice(0,2).map(p=>`
+   <button class="prow" onclick="go('#/product/${p.id}')">
+    <img src="${p.img}" alt=""><div><div class="nm">${p.nm}</div><div class="st">오늘 제작 ${p.make}건</div></div>
+    <span class="pr">${fmt(p.pr)}</span></button>`).join('')}
+  ${lastOrderRow()}
+  <button class="prow" onclick="shopSheet()" style="margin-top:4px">
+   <span class="circ" style="width:44px;height:44px;flex:none;display:inline-flex;align-items:center;justify-content:center">${I.store}</span>
+   <div><div class="nm">매장 안내 · 전화하기</div><div class="st">주소 · 영업시간 · 계좌이체 안내</div></div><span class="pr">›</span></button>
+ </section>${tabbar(0)}`;
+}
+function liveStrip(){
+ const live=orders().filter(o=>o.status!=='완료'&&o.status!=='취소');
+ if(!live.length)return'';
+ const o=live[live.length-1];
+ const msg=o.status==='접수'?'주문을 확인하고 있어요':o.status==='제작 중'?(o.photo?'제작 사진이 도착했어요':'지금 꽃을 만들고 있어요'):'꽃이 가는 중이에요';
+ return `<button style="display:flex;width:100%;align-items:center;gap:10px;background:var(--grn);color:#fff;border-radius:14px;padding:13px 16px;margin-bottom:14px;text-align:left" onclick="go('#/orders')">
+  <span style="width:8px;height:8px;border-radius:50%;background:#9FE3BE;box-shadow:0 0 0 4px rgba(159,227,190,.25);flex:none"></span>
+  <span style="flex:1;font-size:13px;font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${msg} — ${o.nm}</span>
+  <span style="font-size:12px;color:#BFE2CE;flex:none">보기 ›</span></button>`;
+}
+function lastOrderRow(){
+ const done=orders().filter(o=>o.status==='완료');
+ if(!done.length)return '';
+ const o=done[done.length-1];
+ return `<div class="sechead"><b>지난 주문 다시</b></div>
+  <button class="prow" onclick="go('#/product/${o.pid}')">
+   <img src="${PRODUCTS.find(p=>p.id===o.pid)?.img||''}" alt=""><div><div class="nm">${o.nm}</div><div class="st">${o.created} 주문 · 완료</div></div>
+   <span class="pr sm" style="color:var(--grn)">다시 담기</span></button>`}
+function quickGo(tag){chatState={step:1,use:tag,budget:null,mood:null,fail:0,alt:0};go('#/chat')}
+
+/* ===== 알림함 ===== */
+routes['noti']=function(){
+ const items=[];
+ orders().slice().reverse().forEach(o=>{
+  if(o.status==='취소')return;
+  if(o.photo)items.push({t:'제작 사진이 도착했어요',s:o.nm+' — 주문내역에서 확인하세요',d:'오늘',h:'#/orders'});
+  if(o.status==='배송')items.push({t:'꽃이 출발했어요',s:o.nm+' · '+(o.time||''),d:'오늘',h:'#/orders'});
+  else if(o.status==='제작 중')items.push({t:'제작을 시작했어요',s:o.nm+' — 사장님이 전화로 확정했어요',d:'오늘',h:'#/orders'});
+  else if(o.status==='접수')items.push({t:'주문이 접수됐어요',s:o.nm+' · '+fmt(o.total),d:o.created.slice(5),h:'#/orders'});
+ });
+ items.push({t:PROMO.t+' '+PROMO.p,s:PROMO.s,d:'이번 달',h:'#/chat'});
+ wrap.innerHTML=`<section class="screen on">
+  ${topbar('알림','#/')}
+  ${items.slice(0,8).map(n=>`<button style="display:block;width:100%;text-align:left;padding:15px 6px;border-bottom:1px solid #F0EEE7" onclick="go('${n.h}')">
+   <div style="display:flex;justify-content:space-between;gap:10px"><b style="font-size:14px">${n.t}</b><span class="xs mut" style="flex:none">${n.d}</span></div>
+   <div class="sm" style="color:#6B6F66;margin-top:3px">${n.s}</div></button>`).join('')}
+  <div class="xs mut" style="padding:16px 6px;line-height:1.6">주문·배송 알림은 끌 수 없어요. 시즌 소식 알림은 주문할 때 선택할 수 있어요.</div>
+ </section>${tabbar(0)}`;
+}
+
+/* ===== 상품 목록 ===== */
+routes['list']=function(){
+ wrap.innerHTML=`<section class="screen on">${topbar('상품 전체','#/')}
+  <div style="height:12px"></div>
+  ${PRODUCTS.map(p=>`
+   <button class="prow" onclick="go('#/product/${p.id}')">
+    <img src="${p.img}" alt=""><div><div class="nm">${p.nm}</div><div class="st">${p.make>0?'오늘 제작 '+p.make+'건':'오늘 마감'}</div></div>
+    <span class="pr">${fmt(p.pr)}</span></button>`).join('')}
+ </section>${tabbar(0)}`;
+}
+
+/* ===== 챗봇 ===== */
+let chatState={step:0,use:null,budget:null,mood:null,fail:0,alt:0};
+let chatLog=[];
+routes['chat']=function(){
+ if(chatState.step===0&&!chatLog.length){
+  chatLog=[];
+  botSay('안녕하세요, 꽃단이에요.<br>어떤 자리에 쓰실 꽃인가요?');
+ }
+ drawChat();
+}
+function drawChat(){
+ const chips=chatChips();
+ wrap.innerHTML=`<section class="screen on" style="padding-bottom:150px">
+  ${topbar('꽃 추천','#/',`<button class="iconbtn" onclick="ownerSheet()" style="color:var(--mut)">${I.phone}</button>`)}
+  <div class="chat" id="chatbox">
+   <span class="datechip">오늘 ${new Date().getHours()}시 ${String(new Date().getMinutes()).padStart(2,'0')}분</span>
+   ${chatLog.map(m=>m.me
+     ?`<div class="brow" style="justify-content:flex-end"><div class="bub me">${m.t}</div></div>`
+     :`<div class="brow"><span class="avatar">${I.flower}</span><div class="bub bot">${m.card||''}${m.t}</div></div>`).join('')}
+   ${chatState.typing?`<div class="brow"><span class="avatar">${I.flower}</span><span class="typing"><i></i><i></i><i></i></span></div>`:''}
+   ${chips?`<div class="chiprow">${chips}</div>`:''}
+  </div>
+  <div class="inputbar">
+   <input id="chatinput" placeholder="직접 입력해도 돼요" onkeydown="if(event.key==='Enter')freeInput()">
+   <button class="mic" onclick="freeInput()">${I.mic}</button>
+  </div>
+ </section>`;
+ window.scrollTo(0,document.body.scrollHeight);
+}
+function botSay(t,card){chatLog.push({t,card})}
+function meSay(t){chatLog.push({t,me:1})}
+function chatChips(){
+ if(chatState.typing)return '';
+ if(chatState.step===0||( !chatState.use&&chatState.step===1&&false))
+  return ['개업','기념일','근조','졸업·수능'].map(c=>`<button class="chip" onclick="pickUse('${c}')">${c}</button>`).join('');
+ if(chatState.step===1&&!chatState.budget&&chatState.use)
+  return BUDGETS.map(b=>`<button class="chip" onclick="pickBudget('${b[0]}')">${b[0]}</button>`).join('');
+ if(chatState.step===2&&!chatState.mood)
+  return ['밝고 캐주얼','차분한 분위기','잘 몰라요'].map(c=>`<button class="chip" onclick="pickMood('${c}')">${c}</button>`).join('');
+ return '';
+}
+function typingThen(fn,ms){
+ chatState.typing=true;drawChat();
+ setTimeout(()=>{chatState.typing=false;fn();drawChat()},ms||900);
+}
+function pickUse(u){
+ chatState.use=u;chatState.step=1;meSay(u+(u==='근조'?' 꽃이요':' 선물'));
+ typingThen(()=>botSay('예산은 어느 정도로 생각하세요?'));
+}
+function pickBudget(b){
+ chatState.budget=b;chatState.step=2;meSay(b);
+ typingThen(()=>botSay('좋아요. 받는 분 분위기는 어떤가요?',
+  `<div class="wcard">${I.rain}<div><b>오늘 ${SHOP.city}, ${WEATHER.live?WEATHER.t+'° ':''}${WEATHER.desc}</b><span>${(WEATHER.desc==='비'||WEATHER.rain>=50)?'실내에서 오래 가는 꽃 추천':'생화 컨디션 좋은 날이에요'}</span></div></div>`));
+}
+function pickMood(m){
+ chatState.mood=m;meSay(m);
+ typingThen(()=>{go('#/result')},1200);
+}
+function freeInput(){
+ const el=document.getElementById('chatinput');
+ const v=(el?.value||'').trim();if(!v)return;
+ meSay(v);el.value='';
+ const uses=['개업','기념일','근조','졸업','수능','생일','집들이'];
+ const hit=uses.find(u=>v.includes(u));
+ if(hit&&chatState.step===0){
+  const u=(hit==='졸업'||hit==='수능')?'졸업·수능':(hit==='생일'||hit==='집들이')?'기념일':hit;
+  chatState.use=u;chatState.step=1;
+  typingThen(()=>botSay('예산은 어느 정도로 생각하세요?'));
+  return;
+ }
+ const bud=BUDGETS.find(b=>v.includes(b[0].slice(0,2)));
+ if(bud&&chatState.step===1){pickBudget(bud[0]);return}
+ chatState.fail++;
+ if(chatState.fail>=2){
+  typingThen(()=>{botSay('제가 잘 못 알아들었어요. 사장님이 직접 도와드리는 게 빠르겠어요.');setTimeout(ownerSheet,400)});
+ }else{
+  typingThen(()=>botSay(chatState.step===0?'제가 잘 못 알아들었어요. 어떤 자리에 쓰실 꽃인지만 알려 주실래요?':'숫자로 된 예산으로 알려 주시면 바로 골라 드릴게요. 아래 버튼을 눌러도 돼요.'));
+ }
+}
+function ownerSheet(){
+ openSheet(`<h2>사장님이 직접 도와드릴게요</h2>
+  <div class="desc">말로 설명하기 어려운 꽃은 전화가 제일 빨라요.</div>
+  <a class="btn solid big" style="text-decoration:none;border-radius:999px" href="tel:${SHOP.tel}">${I.phone} 전화 걸기 · ${SHOP.tel}</a>
+  <button class="btn ghost big" onclick="toast('콜백을 남겼어요. 영업시간에 연락드릴게요');closeOverlays()">영업시간 아니면 — 콜백 남기기</button>
+  <div class="sm mut" style="text-align:center">또는 상황 버튼으로 시작: 개업 · 기념일 · 근조</div>`);
+}
+
+/* ===== 추천 결과 ===== */
+function recommend(){
+ const b=BUDGETS.find(x=>x[0]===chatState.budget)||BUDGETS[1];
+ let pool=PRODUCTS.filter(p=>p.make>0&&p.pr>=Math.min(b[1],25000)&&p.pr<=b[2]);
+ if(!pool.length)pool=PRODUCTS.filter(p=>p.make>0);
+ const use=chatState.use, mood=chatState.mood;
+ pool.sort((a,c)=>{
+  const s=p=>(p.tags.includes(use)?4:0)+(mood&&p.mood.includes(mood)?2:0)+(((WEATHER.desc==='비'||WEATHER.rain>=50)&&p.indoor)?2:0)+(inSeason(p)===true?1:0);
+  return s(c)-s(a);
+ });
+ const start=(chatState.alt*3)%Math.max(pool.length,1);
+ const picks=[];for(let i=0;i<Math.min(3,pool.length);i++)picks.push(pool[(start+i)%pool.length]);
+ return picks;
+}
+function whyText(p){
+ const parts=[];
+ if((WEATHER.desc==='비'||WEATHER.rain>=50)&&p.indoor)parts.push('비 소식 있는 날 실내에 두기 좋은 수종');
+ if(inSeason(p)===true)parts.push('지금이 제철이라 향과 색이 가장 좋을 때');
+ if(vaseDays(p)&&WEATHER.t!=null&&WEATHER.t<=5)parts.push(`요즘 날씨가 서늘해 실내에서 약 ${vaseDays(p)}일까지 가요`);
+ if(chatState.use&&p.tags.includes(chatState.use))parts.push(`${chatState.use} 선물 의미`);
+ parts.push(`${chatState.budget||'예산'} 안`);
+ return parts.join(' + ');
+}
+routes['result']=function(){
+ const picks=recommend();
+ if(!picks.length){
+  wrap.innerHTML=`<section class="screen on">${topbar('꽃 추천','#/chat')}
+   <div class="empty"><b>딱 맞는 꽃을 못 찾았어요</b><p>예산을 조금 넓히거나, 사장님께 바로 물어보세요</p>
+   <button class="btn solid" onclick="chatState.budget=null;chatState.step=1;go('#/chat')">예산 넓혀 다시 추천</button></div>
+  </section>${tabbar(1)}`;return}
+ const [a,...rest]=picks;
+ wrap.innerHTML=`<section class="screen on" style="padding-bottom:120px">
+  ${topbar('꽃 추천','#/chat',`<button class="iconbtn" onclick="ownerSheet()" style="color:var(--mut)">${I.phone}</button>`)}
+  <div class="lead"><b>${wxP()} ${chatState.use||'오늘의'} 선물, 추천 ${picks.length}가지</b>
+   <div class="sub">${chatState.budget||''} · 오늘 ${SHOP.city} ${WEATHER.desc} 반영</div></div>
+  <div class="r1card">
+   <div class="photo" style="background-image:url('${a.img}')"><span class="rank">1순위</span></div>
+   <div class="body">
+    <div class="nm">${a.nm}</div>
+    <div class="pr">${fmt(a.pr)} · 오늘 제작 ${a.make}건 가능</div>
+    <div class="why">${whyText(a)}</div>
+    <button class="btn solid" style="width:100%" onclick="pickProduct('${a.id}')">이 꽃 담기</button>
+   </div>
+  </div>
+  ${rest.map((p,i)=>`
+   <button class="rsmall" onclick="go('#/product/${p.id}')">
+    <img src="${p.img}" alt=""><div style="text-align:left"><div style="font-weight:700;font-size:13px">${i+2}순위 · ${p.nm}</div>
+    <div class="sm mut">${fmt(p.pr)} · ${p.why}</div></div><span class="go">보기 ›</span></button>`).join('')}
+  <div class="actbar">
+   <button class="btn ghost" onclick="otherPick()">다른 추천 ${Math.min(chatState.alt+1,3)}/3</button>
+   <button class="btn line" onclick="ownerSheet()">사장님께 묻기</button>
+  </div>
+ </section>`;
+}
+function otherPick(){
+ if(chatState.alt>=2){ownerSheet();return}
+ chatState.alt++;render();
+}
+function pickProduct(id){
+ toast('담았어요 — 주문서로 이동합니다',true);
+ setTimeout(()=>go('#/product/'+id),700);
+}
+
+/* ===== 상품 상세 ===== */
+let orderDraft={};
+routes['product']=function(id){
+ const p=PRODUCTS.find(x=>x.id===id)||PRODUCTS[0];
+ if(p.make<=0){soldoutSheet(p)}
+ orderDraft={pid:p.id,nm:p.nm,pr:p.pr,opt:'기본',total:p.pr};
+ wrap.innerHTML=`<section class="screen on" style="padding-bottom:0">
+  <div class="pphoto" style="background-image:url('${p.img}')">
+   <button class="back" onclick="history.back()">${I.back}</button>
+  </div>
+  <div class="pbody">
+   <h1 class="serif">${p.nm}</h1>
+   <div class="prline"><span class="pr" id="pprice">${fmt(p.pr)}</span>${makeBadge(p)}</div>
+   ${(p.season||p.vase)?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 4px">${seasonChip(p)}${vaseDays(p)?`<span class="badge" style="background:#F0EFEA;color:#5A6159">실내에서 약 ${vaseDays(p)}일${WEATHER.t!=null?' · 지금 '+WEATHER.t+'°C 기준':''}</span>`:''}</div>`:''}
+   <div class="note">${p.desc}${p.season?`<br>제철: ${p.season.join('·')}월 — ${inSeason(p)?'지금 향과 색이 가장 좋은 때예요.':'제철이 아니라 물량이 적을 수 있어요.'}`:''}<br>당일 배송 ${SHOP.city} 시내 · 마감 14:00 · 매장 픽업 가능</div>
+   <div class="lbl">구성</div>
+   <div class="optrow">
+    <button class="chip on" id="opt0" onclick="setOpt(0,'${p.id}')">기본 · ${fmt(p.pr)}</button>
+    <button class="chip" id="opt1" onclick="setOpt(1,'${p.id}')">풍성하게 · +15,000원</button>
+   </div>
+   ${chatState.use?`<div class="lbl">추천 이유</div><div class="note">${whyText(p)}</div>`:''}
+   ${(rv=>rv.length?`<div class="lbl">후기 ${rv.length}개 · <span style="color:#D9A441">★</span> ${(rv.reduce((s,r)=>s+r.star,0)/rv.length).toFixed(1)}</div>
+    ${rv.slice(0,2).map(r=>`<div class="note" style="margin-top:8px"><span style="color:#D9A441;letter-spacing:1px;font-size:12px">${'★'.repeat(r.star)}</span><span style="color:#E2DFD3;letter-spacing:1px;font-size:12px">${'★'.repeat(5-r.star)}</span><br>${r.txt}<br><span class="xs" style="color:#9A9F97">${r.date.slice(5)} 구매 고객</span></div>`).join('')}`:'')(reviews().filter(r=>r.pid===p.id))}
+  </div>
+  <div class="actbar">
+   <button class="btn ghost" style="flex:0 0 96px" onclick="ownerSheet()">상담</button>
+   <button class="btn solid big" id="orderbtn" ${p.make<=0?'disabled':''} onclick="go('#/order')">${p.make<=0?'오늘 제작 마감':fmt(orderDraft.total)+' 주문하기'}</button>
+  </div>
+ </section>`;
+}
+function setOpt(i,pid){
+ const p=PRODUCTS.find(x=>x.id===pid);
+ orderDraft.opt=i?'풍성하게':'기본';
+ orderDraft.total=p.pr+(i?15000:0);
+ document.getElementById('opt0').className='chip'+(i?'':' on');
+ document.getElementById('opt1').className='chip'+(i?' on':'');
+ document.getElementById('pprice').textContent=fmt(orderDraft.total);
+ const ob=document.getElementById('orderbtn');if(ob&&!ob.disabled)ob.textContent=fmt(orderDraft.total)+' 주문하기';
+}
+function soldoutSheet(p){
+ const alts=PRODUCTS.filter(x=>x.id!==p.id&&x.make>0).slice(0,2);
+ window.__sheetT=setTimeout(()=>openSheet(`<h2>아쉽게도 방금 품절됐어요</h2>
+  <div class="desc">대신 오늘 바로 만들 수 있는 꽃을 골라 뒀어요.</div>
+  ${alts.map(a=>`<button class="btn ghost big" style="justify-content:flex-start;gap:12px" onclick="closeOverlays();go('#/product/${a.id}')">
+   <img src="${a.img}" style="width:38px;height:38px;border-radius:9px;object-fit:cover">${a.nm} · ${fmt(a.pr)}</button>`).join('')}
+  <button class="btn" style="width:100%;color:var(--mut)" onclick="closeOverlays()">닫기</button>`),250);
+}
+
+/* ===== 주문서 ===== */
+routes['order']=function(){
+ if(!orderDraft.pid){go('#/');return}
+ const delivery=orderDraft.method!=='매장 픽업';
+ const ship=delivery?3000:0;
+ wrap.innerHTML=`<section class="screen on" style="padding-bottom:0">
+  ${topbar('주문서','#/product/'+orderDraft.pid)}
+  <div class="form">
+   <div class="lbl" style="margin-top:0">받는 방법</div>
+   <div class="methods">
+    <button class="mcard ${delivery?'on':''}" onclick="setMethod('당일 배송')">${I.truck}<b>당일 배송</b><span>${SHOP.city} 시내 · +3,000원</span></button>
+    <button class="mcard ${delivery?'':'on'}" onclick="setMethod('매장 픽업')">${I.store}<b>매장 픽업</b><span>${SHOP.name} · 무료</span></button>
+   </div>
+   ${delivery?`<div class="frow"><label>받는 분 주소 (${SHOP.city} 시내 당일 · 구미 일부 익일 · 그 외 픽업)</label><input id="f_addr" placeholder="예) 김천시 평화동 ○○상가 1층" value="${orderDraft.addr||''}"></div>
+   <div class="frow"><label>받는 분 연락처 (배송 안내용)</label><input id="f_to" inputmode="tel" placeholder="010-0000-0000" value="${orderDraft.phoneTo||''}"></div>`:''}
+   <div class="frow"><label>내 연락처 (주문 확인용 · 필수)</label><input id="f_my" inputmode="tel" placeholder="010-0000-0000" value="${orderDraft.phoneMy||store.get('myphone','')}"></div>
+   <div class="frow"><label>리본 문구 (선택)</label><input id="f_ribbon" placeholder="예) 축 개업 — 늘푸른 친구들" value="${orderDraft.ribbon||''}">
+    <div class="xs mut" style="margin-top:5px">리본 문구는 따로 보관하고, 추천 학습엔 쓰지 않아요</div></div>
+   <div class="lbl">도착 희망 시간</div>
+   <div class="timechips" id="times">
+    ${['12~14시','14~16시','16~18시'].map(t=>`<button class="chip ${orderDraft.time===t?'on':''}" onclick="setTime('${t}')">${t}</button>`).join('')}
+   </div>
+   <div class="lbl">결제 방법</div>
+   <div class="timechips">
+    ${['계좌이체','매장에서 결제'].map(t=>`<button class="chip ${(orderDraft.pay||'계좌이체')===t?'on':''}" onclick="setPay('${t}')">${t}</button>`).join('')}
+   </div>
+   <div class="note" style="margin-top:18px">상품 ${fmt(orderDraft.total)}${delivery?' + 배송 3,000원':''} = <b>${fmt(orderDraft.total+ship)}</b><br>
+   <span class="xs">${(orderDraft.pay||'계좌이체')==='계좌이체'?(shopInfo().bank?'입금 계좌: '+shopInfo().bank+' — 사장님이 전화로 확정한 뒤 입금해 주세요.':'사장님이 전화로 확정하면서 입금 계좌를 안내드려요.'):'매장에서 픽업·결제하시면 돼요. 사장님이 전화로 확정한 뒤 제작을 시작해요.'}</span></div>
+  </div>
+  <div class="actbar"><button class="btn solid big" style="flex:1" onclick="submitOrder()">${fmt(orderDraft.total+ship)} 주문 접수</button></div>
+ </section>`;
+}
+function setMethod(m){orderDraft.method=m;saveDraftFields();render()}
+function setTime(t){orderDraft.time=t;saveDraftFields();render()}
+function setPay(p){orderDraft.pay=p;saveDraftFields();render()}
+function saveDraftFields(){
+ orderDraft.addr=document.getElementById('f_addr')?.value||orderDraft.addr;
+ orderDraft.phoneTo=document.getElementById('f_to')?.value||orderDraft.phoneTo;
+ orderDraft.phoneMy=document.getElementById('f_my')?.value||orderDraft.phoneMy;
+ orderDraft.ribbon=document.getElementById('f_ribbon')?.value||orderDraft.ribbon;
+}
+function submitOrder(){
+ saveDraftFields();
+ const delivery=orderDraft.method!=='매장 픽업';
+ if(!orderDraft.phoneMy||orderDraft.phoneMy.replace(/\D/g,'').length<10){toast('내 연락처를 입력해 주세요');return}
+ if(delivery&&!orderDraft.addr){toast('받는 분 주소를 입력해 주세요');return}
+ if(!orderDraft.time){toast('도착 희망 시간을 골라 주세요');return}
+ store.set('myphone',orderDraft.phoneMy);
+ const d=new Date();
+ const no=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}-${String(Date.now()).slice(-5)}${String(Math.floor(Math.random()*90)+10)}`;
+ const ship=delivery?3000:0;
+ const o={no,pid:orderDraft.pid,nm:orderDraft.nm+(orderDraft.opt==='풍성하게'?' (풍성하게)':''),total:orderDraft.total+ship,
+  method:orderDraft.method||'당일 배송',addr:orderDraft.addr||'매장 픽업',time:orderDraft.time,ribbon:orderDraft.ribbon||'',
+  phoneMy:orderDraft.phoneMy,phoneTo:orderDraft.phoneTo||'',pay:orderDraft.pay||'계좌이체',status:'접수',created:d.toISOString().slice(0,10)};
+ const os=orders();os.push(o);saveOrders(os);
+ const p=PRODUCTS.find(x=>x.id===o.pid);if(p&&p.make>0){p.make--;saveStock()}
+ go('#/done/'+no);
+}
+
+/* ===== 완료 ===== */
+routes['done']=function(no){
+ const o=orders().find(x=>x.no===no);if(!o){go('#/');return}
+ wrap.innerHTML=`<section class="screen on done">
+  <span class="ck">${I.check}</span>
+  <h1 class="serif">주문이 접수됐어요</h1>
+  <div class="no">주문번호 ${o.no}</div>
+  <div class="steps">${['접수','제작','배송','완료'].map((s,i)=>`<span class="${i===0?'on':''}">${s}</span>`).join('')}</div>
+  <div class="ordcard">
+   <img src="${PRODUCTS.find(p=>p.id===o.pid)?.img||''}" alt="">
+   <div><b style="font-size:14px">${o.nm} · ${fmt(o.total)}</b>
+    <div class="sm" style="color:#6B6F66;margin-top:3px">${o.method==='매장 픽업'?'매장 픽업':'오늘 '+o.time+' · '+o.addr}</div>
+    <div class="xs mut" style="margin-top:8px;line-height:1.5">사장님이 전화로 확정한 뒤 제작을 시작해요.<br>꽃이 완성되면 사진도 보내 드릴게요.</div>
+    ${o.pay==='계좌이체'?`<div class="xs" style="margin-top:8px;padding:8px 10px;background:#F4F7F2;border-radius:8px;line-height:1.5"><b>계좌이체</b> — ${shopInfo().bank||'사장님이 전화로 계좌를 안내드려요'}</div>`:''}</div>
+  </div>
+  <div style="display:flex;gap:10px;margin-top:22px">
+   <button class="btn ghost big" style="flex:1" onclick="go('#/orders')">주문 상세</button>
+   <button class="btn solid big" style="flex:1" onclick="go('#/')">홈으로</button>
+  </div>
+  <label style="display:flex;gap:10px;align-items:center;margin-top:24px;font-size:12px;color:#6B6F66">
+   <input type="checkbox" style="width:18px;height:18px" onchange="store.set('ad',this.checked)"> 시즌 소식·할인 알림도 받을래요 (선택)
+  </label>
+ </section>`;
+}
+
+/* ===== 주문내역 ===== */
+routes['orders']=function(){
+ const os=orders().slice().reverse();
+ const live=os.filter(o=>o.status!=='완료'&&o.status!=='취소');
+ const past=os.filter(o=>o.status==='완료'||o.status==='취소');
+ wrap.innerHTML=`<section class="screen on">
+  <div class="topbar" style="justify-content:flex-start"><b style="font-size:18px;padding-left:6px">주문내역</b></div>
+  ${(!live.length&&!past.length)?`<div class="empty"><b>아직 주문이 없어요</b><p>말로 추천받고 첫 꽃을 골라 보세요</p><button class="btn solid" onclick="go('#/chat')">꽃 추천 받기</button></div>`:''}
+  ${live.map(o=>orderCard(o,true)).join('')}
+  ${past.length?`<div class="sechead"><b>지난 주문</b></div>`:''}
+  ${past.map(o=>orderCard(o,false)).join('')}
+ </section>${tabbar(2)}`;
+}
+function orderCard(o,live){
+ const p=PRODUCTS.find(x=>x.id===o.pid);
+ const steps=['접수','제작 중','배송','완료'];
+ const idx=o.status==='취소'?-1:Math.max(steps.indexOf(o.status),o.status==='접수'?0:steps.indexOf(o.status));
+ return `<div class="ocard ${live?'live':''}">
+  <div class="head"><img src="${p?.img||''}" alt="">
+   <div><b style="font-size:14px">${o.nm} · ${fmt(o.total)}</b>
+   <div class="sm" style="color:${o.status==='취소'?'var(--red)':'var(--grn-t)'}">${o.status==='취소'?'취소됨':(live?(o.method==='매장 픽업'?'픽업 '+o.time:'오늘 '+o.time+' 도착 예정'):o.created+' · 완료')}</div></div></div>
+  ${live?`<div class="stepchips">${steps.map((s,i)=>`<span class="${i<=idx?'on':''}">${s}</span>`).join('')}</div>
+  ${o.photo?`<div style="display:flex;gap:10px;align-items:center;background:#F2F7F3;border-radius:12px;padding:10px">
+   <img src="${p?.img||''}" style="width:46px;height:46px;border-radius:10px;object-fit:cover" alt="">
+   <div style="font-size:12px;line-height:1.5"><b>사장님이 제작 사진을 보냈어요</b><br><span style="color:#6B6F66">지금 이 모습으로 준비되고 있어요</span></div></div>`
+  :`<div class="xs mut">제작 사진이 준비되면 여기서 보여 드려요</div>`}
+  <div class="btns">
+   <a class="btn ghost" style="text-decoration:none" href="tel:${SHOP.tel}">가게에 전화</a>
+   <button class="btn ghost" onclick="cancelConfirm('${o.no}')">주문 취소</button>
+  </div>`
+  :`${(r=>r?`<div class="xs" style="margin-bottom:10px"><span style="color:#D9A441;letter-spacing:1px">${'★'.repeat(r.star)}</span><span style="color:#E2DFD3;letter-spacing:1px">${'★'.repeat(5-r.star)}</span> <span class="mut">내 후기 — ${r.txt}</span></div>`:'')(o.status==='완료'?myReview(o.no):null)}
+  <div class="btns">
+   <button class="btn ghost" onclick="reorder('${o.pid}')">다시 주문</button>
+   ${o.status==='완료'&&!myReview(o.no)?`<button class="btn ghost" style="color:var(--grn);border-color:var(--grn)" onclick="reviewSheet('${o.no}','${o.pid}')">후기 남기기</button>`:`<button class="btn ghost" onclick="go('#/care/${o.no}')">꽃 관리법</button>`}
+  </div>`}
+ </div>`;
+}
+/* ===== 후기 ===== */
+function reviews(){try{return JSON.parse(localStorage.getItem('kkotdan_reviews'))||[]}catch(e){return []}}
+function saveReviews(r,local){
+ try{localStorage.setItem('kkotdan_reviews',JSON.stringify(r))}catch(e){}
+ if(KK.url&&!local){ // 새 후기는 서버에 올림
+  r.filter(x=>x.id&&!x._sent).forEach(x=>{x._sent=1;kkPost({a:'addReview',r:x}).catch(()=>{})});
+  try{localStorage.setItem('kkotdan_reviews',JSON.stringify(r))}catch(e){}
+ }
+}
+if(!KK.url&&!localStorage.getItem('kkotdan_reviews'))saveReviews([
+ {pid:'p1',no:'-',star:5,txt:'개업 선물로 보냈는데 사진보다 실물이 더 예뻤대요.',date:'2026-11-20'},
+ {pid:'p1',no:'-',star:4,txt:'배송 시간 딱 맞춰 와서 좋았어요.',date:'2026-11-18'},
+ {pid:'p2',no:'-',star:5,txt:'일주일 지났는데 쌩쌩해요. 알려 주신 관리법 그대로 했어요.',date:'2026-11-15'},
+ {pid:'p4',no:'-',star:5,txt:'수능 끝난 딸이 너무 좋아했어요. 또 주문할게요.',date:'2026-11-21'}]);
+function myReview(no){return reviews().find(r=>r.no===no)}
+let revStar=5;
+function setStar(n){revStar=n;for(let i=1;i<=5;i++){const b=document.getElementById('st'+i);if(b)b.style.color=i<=n?'#D9A441':'#E2DFD3'}}
+function reviewSheet(no,pid){
+ revStar=5;
+ openSheet(`<h2>이번 꽃, 어땠나요?</h2>
+  <div class="desc">별점과 한 줄이면 충분해요 — 사장님에게 큰 힘이 돼요.</div>
+  <div style="display:flex;gap:4px;justify-content:center;font-size:34px;margin:6px 0 14px">
+   ${[1,2,3,4,5].map(i=>`<button id="st${i}" style="color:#D9A441" onclick="setStar(${i})">★</button>`).join('')}</div>
+  <input id="revtxt" placeholder="예: 받는 분이 정말 좋아했어요" style="width:100%;margin-bottom:12px">
+  <button class="btn solid big" style="width:100%" onclick="submitReview('${no}','${pid}')">후기 등록</button>`);
+}
+function submitReview(no,pid){
+ const txt=(document.getElementById('revtxt')?.value||'').trim();
+ if(!txt){toast('한 줄만 적어 주세요');return}
+ const r=reviews();r.unshift({id:'r'+Date.now(),pid,no,star:revStar,txt,date:new Date().toISOString().slice(0,10)});
+ saveReviews(r);closeOverlays();toast('후기가 등록됐어요 — 고마워요!');render();
+}
+function reorder(pid){go('#/product/'+pid)}
+function cancelConfirm(no){
+ const o=orders().find(x=>x.no===no);
+ const fee=o.status==='접수'?'전액 환불':(o.status==='제작 중'?'50% 환불':'환불 불가');
+ openConfirm('주문을 취소할까요?',
+  `지금 단계(${o.status})에서는 <b>${fee}</b>입니다.<br>제작 전 100% · 제작 중 50% · 배송 후 불가`,
+  '계속 받기','취소하기',()=>{
+   const os=orders();const t=os.find(x=>x.no===no);t.status='취소';saveOrders(os);
+   closeOverlays();toast('주문이 취소됐어요');render();
+  });
+}
+
+/* ===== 관리법 ===== */
+routes['care']=function(no){
+ const o=orders().find(x=>x.no===no);
+ const p=PRODUCTS.find(x=>x.id===o?.pid)||PRODUCTS[0];
+ wrap.innerHTML=`<section class="screen on">
+  ${topbar('꽃 관리법','#/orders')}
+  <div class="pad" style="padding-top:20px;padding-bottom:14px">
+   <h1 class="serif" style="font-size:20px">꽃, 잘 도착했나요?</h1>
+   <p class="sm" style="color:#6B6F66;margin-top:6px">${p.nm}를 오래 보는 법 — 3가지만 기억하세요.</p>
+  </div>
+  ${p.care.map(c=>`<div class="carecard"><b>${c[0]}</b><p>${c[1]}</p></div>`).join('')}
+  <div class="pad" style="margin-top:20px">
+   <button class="btn solid big" style="width:100%" onclick="remindSheet()">다음 기념일에 미리 알려 드릴까요?</button>
+   <div class="xs mut" style="margin-top:8px;line-height:1.5">선택하면 1주일 전에 알려 드려요. 날짜는 직접 고르신 것만 저장합니다.</div>
+  </div>
+ </section>${tabbar(2)}`;
+}
+function remindSheet(){
+ openSheet(`<h2>기념일 리마인드</h2>
+  <div class="desc">1주일 전에 잊지 않게 알려 드려요.</div>
+  <button class="btn ghost big" onclick="addRemind('12/24 성탄')">12/24 성탄</button>
+  <button class="btn ghost big" onclick="addRemind('1/30 기념일')">1/30 직접 추가한 날</button>
+  <button class="btn" style="width:100%;color:var(--mut)" onclick="closeOverlays()">나중에</button>`);
+}
+function addRemind(d){
+ const r=store.get('reminds',[]);if(!r.includes(d))r.push(d);store.set('reminds',r);
+ closeOverlays();toast('리마인드를 등록했어요');
+}
+
+/* ===== 내 정보 ===== */
+routes['me']=function(){
+ const reminds=store.get('reminds',[]);
+ wrap.innerHTML=`<section class="screen on">
+  <div class="topbar" style="justify-content:flex-start"><b style="font-size:18px;padding-left:6px">내 정보</b></div>
+  <div style="height:12px"></div>
+  <button class="merow"><b>휴대폰 번호</b><span>${store.get('myphone','주문할 때 입력돼요')}<br><span class="xs">주문 확인용 · 회원가입 없음</span></span></button>
+  <button class="merow" onclick="remindSheet()"><b>기념일 알림</b><span>${reminds.length?reminds.join(' · '):'등록된 날이 없어요'}</span></button>
+  <button class="merow" onclick="store.set('ad',!store.get('ad'));toast('시즌 소식 알림을 '+(store.get('ad')?'켰어요':'껐어요'));render()"><b>알림 설정</b><span>주문 알림 항상 켬 · 소식 알림 ${store.get('ad')?'켬 — 탭해서 끄기':'끔 — 탭해서 켜기'}</span></button>
+  <button class="merow" onclick="toast('수집 항목: 휴대폰 번호·주문 내역. 삭제는 가게로 요청해 주세요')"><b>개인정보</b><span>수집 내역 보기 · 삭제 요청</span></button>
+  <button class="merow" onclick="shopSheet()"><b>매장 안내</b><span>주소 · 영업시간 · 전화 · 계좌</span></button>
+  <div class="pad" style="margin-top:24px"><div class="note">
+   <b style="color:var(--ink)">${SHOP.name}</b> · ${SHOP.city} · ${SHOP.tel}<br>
+   <span class="xs">꽃단 베타 — 주문 접수 후 사장님이 전화로 확정해요. 결제는 계좌이체 또는 매장 결제.</span></div></div>
+ </section>${tabbar(3)}`;
+}
+
+/* ===== 오버레이 ===== */
+const dim=document.getElementById('dim'),sheet=document.getElementById('sheet'),confirmEl=document.getElementById('confirm'),toastEl=document.getElementById('toast');
+function openSheet(html){
+ sheet.innerHTML='<div class="grab"></div>'+html;
+ dim.classList.add('on');requestAnimationFrame(()=>sheet.classList.add('on'));
+}
+function openConfirm(title,desc,left,right,onRight){
+ confirmEl.innerHTML=`<div class="box"><h2>${title}</h2><div class="desc">${desc}</div>
+  <div class="btns"><button class="btn ghost" onclick="closeOverlays()">${left}</button>
+  <button class="btn solid" id="cfok">${right}</button></div></div>`;
+ dim.classList.add('on');confirmEl.classList.add('on');
+ document.getElementById('cfok').onclick=onRight;
+}
+function closeOverlays(silent){
+ clearTimeout(window.__sheetT);
+ sheet.classList.remove('on');confirmEl.classList.remove('on');dim.classList.remove('on');
+}
+let toastTimer;
+function toast(msg,ok){
+ toastEl.innerHTML=(ok?`<span class="ok">${I.checkS}</span>`:'')+msg;
+ toastEl.classList.add('on');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('on'),2200);
+}
+render();
+</script>
+</body>
+</html>

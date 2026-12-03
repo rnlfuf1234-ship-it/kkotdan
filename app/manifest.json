@@ -1,0 +1,15 @@
+{
+  "name": "꽃단 — 말로 고르는 꽃집",
+  "short_name": "꽃단",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#FBFAF7",
+  "theme_color": "#143D2B",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%23143D2B'/><circle cx='12' cy='7.4' r='2.7' fill='%23FBFAF7'/><circle cx='16.6' cy='10.7' r='2.7' fill='%23FBFAF7'/><circle cx='14.9' cy='16.1' r='2.7' fill='%23FBFAF7'/><circle cx='9.1' cy='16.1' r='2.7' fill='%23FBFAF7'/><circle cx='7.4' cy='10.7' r='2.7' fill='%23FBFAF7'/><circle cx='12' cy='12' r='1.9' fill='%23143D2B'/></svg>",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

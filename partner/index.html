@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>꽃단 파트너 — 도매 발주 대시보드</title>
+<meta name="theme-color" content="#0E281D">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="6.4" r="3.1" fill="%231E5C44"/><circle cx="17.3" cy="10.2" r="3.1" fill="%231E5C44"/><circle cx="15.3" cy="16.4" r="3.1" fill="%231E5C44"/><circle cx="8.7" cy="16.4" r="3.1" fill="%231E5C44"/><circle cx="6.7" cy="10.2" r="3.1" fill="%231E5C44"/><circle cx="12" cy="11.6" r="2.1" fill="%23FBFAF7"/></svg>'>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{
+  --grn:#143D2B; --grn2:#1E5C44; --grn-l:#E9F1EB; --grn-t:#5F7A6A;
+  --ink:#171916; --mut:#9A9F97; --hair:#E8E6DF; --bg:#F6F5F0; --card:#fff;
+  --red:#C0392B; --red-l:#FBEDEA; --amb:#9A6A1B; --amb-l:#FAF3E3;
+  --d1:#111412; --d2:#1E2320; --d3:#2A302C; --dt:#EDF2EF; --ds:#9AA89F; --dred:#E25555;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink)}
+button{font-family:inherit;border:0;background:none;cursor:pointer;font-size:inherit;color:inherit}
+input,select{font-family:inherit;font-size:15px;border:1px solid var(--hair);border-radius:10px;padding:12px 14px;background:#fff;color:var(--ink)}
+input:focus{outline:none;border-color:var(--grn)}
+.serif{font-family:'Noto Serif KR',serif;font-weight:700}
+svg.i{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;font-weight:700;font-size:14px;min-height:44px;padding:0 18px;white-space:nowrap}
+.btn.solid{background:var(--grn);color:#fff}
+.btn.line{background:#fff;color:var(--grn);border:1.2px solid var(--grn)}
+.btn.ghost{background:#fff;color:#43463F;border:1.2px solid #C9CCC2}
+.btn.pill{border-radius:999px}
+.btn:disabled{opacity:.45}
+.badge{display:inline-block;font-size:11px;font-weight:500;border-radius:999px;padding:4px 11px;white-space:nowrap}
+.b-ok{background:#F0EFEA;color:#5A6159}.b-danger{background:var(--red-l);color:var(--red)}.b-warn{background:var(--amb-l);color:var(--amb)}.b-done{background:var(--grn-l);color:var(--grn)}
+.card{background:#fff;border:1px solid #EDEBE2;border-radius:18px;box-shadow:0 1px 2px rgba(23,25,22,.04)}
+.mut{color:var(--mut)} .sm{font-size:12px} .xs{font-size:11px}
+/* ===== PC 레이아웃 ===== */
+.layout{display:flex;min-height:100vh}
+.side{width:224px;background:#0E281D;color:#fff;flex:none;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.side .logo{display:flex;align-items:center;gap:7px;padding:30px 24px 24px}
+.side .logo b{font-size:21px;font-weight:900;letter-spacing:-1px}
+.side .tag{font-size:10px;font-weight:700;background:var(--grn2);color:#A8D4BE;border-radius:6px;padding:3px 7px}
+.side nav{display:flex;flex-direction:column;gap:6px;padding:0 16px}
+.side nav button{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;font-size:13px;color:#A3BFAF;text-align:left}
+.side nav button.on{background:var(--grn2);color:#fff;font-weight:700}
+.side .user{margin-top:auto;padding:20px 24px;display:flex;gap:10px;align-items:center}
+.side .user .av{width:36px;height:36px;border-radius:50%;background:#2E8B64}
+.main{flex:1;min-width:0;padding:30px 36px 60px;max-width:1120px}
+.tcard{overflow-x:auto}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;gap:16px;flex-wrap:wrap}
+.phead h1{font-size:27px;letter-spacing:-0.5px}
+.phead .sub{font-size:13px;color:var(--mut);margin-top:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--hair);border-radius:18px;padding:16px 20px}
+.kpi .l{font-size:12px;color:var(--mut)}
+.kpi .v{font-size:26px;font-weight:700;margin:6px 0 3px;letter-spacing:-0.5px}
+.kpi .s{font-size:11px;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:start}
+.tcard{padding:20px 24px}
+.tcard h2{font-size:16px}
+.tcard .ts{font-size:12px;color:var(--mut);margin:4px 0 14px}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:500;color:var(--mut);text-align:left;padding:10px 10px;border-bottom:1px solid #F0EEE7}
+td{font-size:14px;padding:16px 10px;border-bottom:1px solid #F6F4EE;vertical-align:middle}
+tr.rowbtn{cursor:pointer}
+tr.rowbtn:hover td{background:#FBFAF6}
+tr.hot td{background:#FBF6F3}
+.gauge{display:inline-flex;align-items:center;gap:7px}
+.gauge .bar{width:72px;height:6px;border-radius:3px;background:#F0EEE7;overflow:hidden}
+.gauge .fill{display:block;height:100%;border-radius:3px}
+.scard{padding:18px 22px;margin-bottom:14px}
+.advice{background:#0E281D;color:#E9F1EB;border:0}
+.advice .t{font-size:12px;color:#6F937F;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.advice p{font-size:13px;line-height:1.6}
+.advice a{color:#A8D4BE;font-weight:700;font-size:12px;text-decoration:none;display:inline-block;margin-top:10px}
+.money .v{font-size:30px;color:var(--grn);letter-spacing:-0.5px}
+.pbar{height:8px;border-radius:4px;background:#F0EEE7;overflow:hidden;margin:10px 0 6px}
+.pbar i{display:block;height:100%;background:#2E8B64;border-radius:4px}
+/* 상세 */
+.dgrid{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+.chart{display:flex;align-items:flex-end;gap:10px;height:168px;padding:14px 10px 6px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px}
+.chart .cv{font-size:10px;color:#A0A49B}
+.chart .bar{width:100%;max-width:38px;border-radius:6px 6px 0 0;background:#E2DFD3}
+.chart .col.f .bar{background:#D8E6DC;border:1.5px dashed var(--grn2)}
+.chart .col.f .cv{color:var(--grn);font-weight:700}
+.chart .xl{font-size:10px;color:var(--mut)}
+.whybox{background:#FBFAF6;border:1px solid var(--hair);border-radius:12px;padding:14px 18px;margin-top:14px}
+.whybox b{font-size:13px}
+.whybox li{font-size:12px;color:#55594F;margin:7px 0 0 18px;line-height:1.5}
+.decide .range{font-size:26px;font-weight:700;margin:4px 0 2px}
+.decide .conf{margin-bottom:16px}
+.numwrap{display:flex;align-items:center;gap:10px;margin:8px 0 14px}
+.numwrap input{font-size:20px;font-weight:700;text-align:center;flex:1;min-width:0;width:100%;border-width:1.5px;border-color:var(--grn)}
+.stepbtn{width:52px;height:52px;border-radius:12px;background:#F0EFEA;font-size:20px;font-weight:700;color:#43463F;flex:none}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{padding:9px 14px;border-radius:999px;border:1px solid var(--hair);background:#fff;font-size:12px;font-weight:500;color:#43463F}
+.chip.on{background:var(--grn-l);border-color:var(--grn);color:var(--grn);font-weight:700}
+/* 마감 입력 */
+.closein{width:92px;text-align:center;font-weight:700;padding:10px 8px}
+/* 로그인 */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(110% 80% at 50% 0%,#1E5C44 0%,#0E281D 72%)}
+.lbox{background:#FBFAF7;border:0;border-radius:24px;padding:44px 36px 36px;width:100%;max-width:400px;text-align:center;box-shadow:0 28px 70px rgba(0,0,0,.4)}
+.lbox .logo{display:inline-flex;align-items:center;gap:8px;margin-bottom:6px}
+.lbox h1{font-size:22px;font-weight:900;letter-spacing:-1px}
+.lbox .ls{font-size:12px;color:var(--mut);margin-bottom:26px}
+.lbox input{width:100%;margin-bottom:10px}
+.lbox .hint{font-size:11px;color:var(--mut);margin-top:16px;line-height:1.6}
+.err{background:var(--red-l);color:var(--red);font-size:12px;border-radius:10px;padding:10px 14px;margin-bottom:10px;text-align:left}
+/* 알림 패널 */
+.notipanel{position:fixed;right:24px;top:70px;width:300px;background:#fff;border:1px solid var(--hair);border-radius:16px;box-shadow:0 18px 44px rgba(20,25,20,.16);padding:16px;z-index:40;display:none}
+.notipanel.on{display:block}
+.notipanel .n{padding:10px 8px;border-radius:10px}
+.notipanel .n:hover{background:#FBFAF6}
+.notipanel .n b{font-size:13px;display:block}
+.notipanel .n span{font-size:11px;color:var(--mut)}
+/* 공통 오버레이 */
+.dim{position:fixed;inset:0;background:rgba(10,14,11,.5);z-index:40;display:none}
+.dim.on{display:block}
+.confirm{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px}
+.confirm.on{display:flex}
+.confirm .box{background:#FBFAF7;border-radius:22px;padding:28px;width:100%;max-width:380px}
+.confirm h2{font-size:18px;margin-bottom:8px}
+.confirm .desc{font-size:13px;color:#6B6F66;line-height:1.55;margin-bottom:18px}
+.confirm .btns{display:flex;gap:10px}
+.confirm .btns .btn{flex:1;border-radius:999px}
+.toast{position:fixed;bottom:34px;left:50%;transform:translateX(-50%) translateY(16px);background:#17201B;color:#fff;border-radius:999px;padding:13px 20px;display:flex;align-items:center;gap:10px;font-size:13px;z-index:60;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast .undo{color:#A8D4BE;font-weight:700;pointer-events:auto;margin-left:4px}
+/* 상단 바(좁은 창에선 사이드바 대신) */
+.topbar{display:none;position:sticky;top:0;z-index:30;background:#0E281D;color:#fff;align-items:center;gap:4px;padding:0 16px;height:58px}
+.topbar .tlogo{display:flex;align-items:center;gap:7px;margin-right:14px}
+.topbar .tlogo b{font-size:17px;font-weight:900;letter-spacing:-0.5px}
+.topbar nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.topbar nav::-webkit-scrollbar{display:none}
+.topbar nav button{padding:8px 13px;border-radius:999px;font-size:13px;color:#A3BFAF;white-space:nowrap}
+.topbar nav button.on{background:var(--grn2);color:#fff;font-weight:700}
+td:first-child,th{white-space:nowrap}
+@media(max-width:1180px){
+ .kpis{grid-template-columns:repeat(2,1fr)}
+ .grid2,.dgrid{grid-template-columns:1fr}
+}
+@media(max-width:1080px){
+ .side{display:none}
+ .topbar{display:flex}
+ .main{padding:22px 20px 60px}
+}
+/* ===== 새벽시장 모바일 ===== */
+.mwrap{display:none}
+@media(max-width:700px){
+ .layout{display:none}
+ .topbar{display:none}
+ .mwrap{display:block;min-height:100vh;background:var(--d1);color:var(--dt);padding-bottom:40px}
+ body{background:var(--d1)}
+}
+.mtop{padding:22px 20px 0}
+.mtop .d{font-size:13px;color:var(--ds)}
+.mtop h1{font-size:25px;font-weight:900;letter-spacing:-1px;margin-top:2px}
+.msum{margin:16px 20px 0;background:var(--d2);border-radius:10px;padding:12px 14px;font-size:12px;font-weight:500;color:var(--ds)}
+.mrow{margin:10px 20px 0;background:var(--d3);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;width:calc(100% - 40px);text-align:left}
+.mrow.hot{border:1.5px solid var(--dred)}
+.mrow.done{background:var(--d2)}
+.mrow .nm{font-size:17px;font-weight:700}
+.mrow.done .nm,.mrow.done .rg{color:var(--ds)}
+.mrow .rg{font-size:15px;font-weight:500;color:#C4D2CA;margin-top:2px}
+.mbadge{font-size:12px;font-weight:500;border-radius:999px;padding:5px 11px;background:#2F3A33;color:var(--ds)}
+.mbadge.hot{background:#3A2225;color:var(--dred)}
+.moff{margin:14px 20px 0;font-size:11px;color:var(--ds)}
+.mcta{margin:20px 20px 0;width:calc(100% - 40px);min-height:56px;border-radius:12px;background:var(--dt);color:var(--d1);font-size:16px;font-weight:700}
+.mdetail .back{padding:20px;font-size:14px;font-weight:500;color:#F5B5B5;display:block;text-align:left}
+.mdetail .range{font-size:31px;font-weight:900;padding:0 20px;letter-spacing:-1px}
+.mdetail .sub{padding:4px 20px 0;font-size:13px;color:var(--ds)}
+.mwhy{margin:16px 20px 0;background:var(--d2);border-radius:10px;padding:12px 14px;font-size:12px;color:var(--ds);width:calc(100% - 40px);text-align:left}
+.mstep{display:flex;gap:12px;justify-content:center;align-items:center;margin:26px 20px 8px}
+.mstep button{width:84px;height:84px;border-radius:14px;background:var(--d3);color:var(--ds);font-size:24px;font-weight:700}
+.mstep .val{width:150px;height:92px;border-radius:14px;background:var(--dt);color:var(--d1);font-size:32px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.mhint{text-align:center;font-size:12px;color:var(--ds)}
+.mchips{display:flex;gap:8px;margin:18px 20px 0}
+.mchips button{padding:12px 16px;border-radius:999px;background:var(--d3);color:var(--ds);font-size:13px;font-weight:500}
+.mchips button.on{background:#2F3A33;color:var(--dt)}
+.mprog{margin:26px 20px 0;background:var(--d2);border-radius:10px;padding:12px 14px;font-size:12px;font-weight:500;color:var(--ds)}
+.mfield{margin:12px 20px 0;background:var(--d3);border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+.mfield label{font-size:16px;font-weight:500;color:var(--ds)}
+.mfield input{width:110px;background:transparent;border:0;color:var(--dt);font-size:22px;font-weight:700;text-align:right;padding:0}
+.mfield input:focus{outline:none}
+.mnav{display:flex;gap:8px;margin:16px 20px 0}
+.mnav button{flex:1;padding:12px;border-radius:10px;background:var(--d2);color:var(--ds);font-size:13px;font-weight:500}
+.mnav button.on{background:var(--d3);color:var(--dt);font-weight:700}
+/* ===== 폴리시 레이어 ===== */
+body{font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif;letter-spacing:-0.01em}
+.card,.kpi{border-radius:20px;box-shadow:0 1px 2px rgba(23,25,22,.03),0 18px 44px -34px rgba(23,25,22,.4)}
+.kpi .v{font-weight:800}
+.phead h1{font-weight:800}
+.btn{transition:transform .12s,filter .15s,background .15s}
+.btn:active{transform:scale(.96)}
+.btn.solid:hover{filter:brightness(1.12)}
+.btn.ghost:hover,.btn.line:hover{background:#F3F1EA}
+.side nav button,.topbar nav button{transition:background .15s,color .15s}
+.side nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+tr.rowbtn td{transition:background .12s}
+.chip{transition:all .12s}
+.chip:hover{border-color:#B9BCB2}
+.stepbtn{transition:transform .1s,background .15s}
+.stepbtn:active{transform:scale(.93);background:#E4E2DA}
+.main>*{animation:fu .4s cubic-bezier(.2,.7,.3,1) both}
+.main>*:nth-child(2){animation-delay:.04s}.main>*:nth-child(3){animation-delay:.08s}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.mrow,.mcta,.mstep button{transition:transform .12s}
+.mrow:active{transform:scale(.98)}
+.mcta:active,.mstep button:active{transform:scale(.97)}
+input{transition:border-color .15s,box-shadow .15s}
+input:focus{box-shadow:0 0 0 3px rgba(30,92,68,.13)}
+.gauge .fill{transition:width .5s cubic-bezier(.2,.7,.3,1)}
+.notipanel{animation:fu .25s both}
+.confirm .box{animation:fu .25s both}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="dim" id="dim" onclick="closeOverlays()"></div>
+<div class="confirm" id="confirm"></div>
+<div class="toast" id="toast"></div>
+<script src="../config.js"></script>
+<script>
+/* ===== 아이콘 ===== */
+const I={
+flower:'<svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="6.4" r="3.1" fill="#fff"/><circle cx="17.3" cy="10.2" r="3.1" fill="#fff"/><circle cx="15.3" cy="16.4" r="3.1" fill="#fff"/><circle cx="8.7" cy="16.4" r="3.1" fill="#fff"/><circle cx="6.7" cy="10.2" r="3.1" fill="#fff"/><circle cx="12" cy="11.6" r="2.1" fill="#0E281D"/></svg>',
+home:'<svg class="i" width="18" height="18" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>',
+list:'<svg class="i" width="18" height="18" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>',
+pen:'<svg class="i" width="18" height="18" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/></svg>',
+chart:'<svg class="i" width="18" height="18" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
+gear:'<svg class="i" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M21.2 12h-3M5.8 12h-3M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1M18.5 18.5l-2.1-2.1M7.6 7.6L5.5 5.5"/></svg>',
+bell:'<svg class="i" width="19" height="19" viewBox="0 0 24 24"><path d="M6 10a6 6 0 1 1 12 0c0 4 1.5 5.5 1.5 5.5h-15S6 14 6 10z"/><path d="M10.5 19.5a1.8 1.8 0 0 0 3 0"/></svg>',
+back:'<svg class="i" width="20" height="20" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'};
+
+/* ===== 상수·유틸 ===== */
+const SHOP={name:'김천꽃도매',owner:'안동환',hq:'늘푸른화원',tel:'054-000-0000'};
+/* 달력 행사(월별) — 꽃다발용 품종군 수요 가점. 날짜에 따라 자동으로 바뀜 */
+const EVT=({2:{n:'졸업·입학 시즌',t:'졸업·입학 시즌 — 꽃다발 수요 증가 예상'},3:{n:'입학·화이트데이',t:'입학·화이트데이 — 꽃다발 수요 증가 예상'},
+ 5:{n:'어버이날·스승의날',t:'어버이날·스승의날 — 꽃바구니·꽃다발 수요 급증'},11:{n:'수능',t:'수능 시즌 — 꽃다발 수요 증가 예상'},
+ 12:{n:'연말·크리스마스',t:'연말·크리스마스 — 꽃다발 수요 증가 예상'}})[new Date().getMonth()+1]||null;
+const CTX={weather:'맑음',event:EVT?EVT.t:'큰 행사 없는 평소 수요 구간'};
+/* 날씨 실연동(Open-Meteo·김천) — 실패 시 데모값. 정식: 기상청 단기예보 API */
+const WX={t:null,desc:null,rain:null,live:false};
+fetch('https://api.open-meteo.com/v1/forecast?latitude=36.1398&longitude=128.1136&current=temperature_2m,weather_code&daily=precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1')
+ .then(r=>r.json()).then(j=>{
+  WX.rain=j.daily.precipitation_probability_max[0];
+  if(WX.src!=='기상청 실황')WX.t=Math.round(j.current.temperature_2m); // 기온은 기상청 우선
+  if(!WX.desc||WX.src!=='기상청 실황'){ // 하늘 상태는 기상청 실황에 없어 Open-Meteo로 채움(비·눈이면 기상청이 덮음)
+   const c=j.current.weather_code;WX.desc=c===0?'맑음':c<=3?'구름 조금':c<=48?'흐림':c<=67?'비':c<=77?'눈':'소나기';
+  }
+  WX.live=true;
+  if(logged())render();
+ }).catch(()=>{});
+function wxLine(){return WX.live?`지금 ${WX.t}° ${WX.desc}${WX.rain!=null?' · 강수확률 '+WX.rain+'%':''} (${WX.src||'김천 실황'})`:CTX.weather}
+/* 공공데이터 키 (공유: 소비자·파트너) */
+function sharedKeys(){try{return JSON.parse(localStorage.getItem('kkotdan_keys'))||{}}catch(e){return {}}}
+function saveSharedKeys(k){try{localStorage.setItem('kkotdan_keys',JSON.stringify(k))}catch(e){}}
+/* ===== 서버 연결 (구글 시트 서버 — 직원 열쇠 필요) ===== */
+const KK={url:(window.KK_SERVER||'').trim(),key:localStorage.getItem('kkotdan_staffkey')||'',t:0,on:false};
+function kkPost(b){b.k=KK.key;return fetch(KK.url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(r=>r.json())}
+function kkBusy(){try{return document.getElementById('dim').classList.contains('on')||/INPUT|TEXTAREA/.test(document.activeElement.tagName)}catch(e){return false}}
+function kkReady(){return !!(KK.url&&KK.key)}
+function rowId(x){return x.date+'_'+x.gid}
+function kkPushRows(tab,prev,next){
+ if(!kkReady())return;
+ const old={};prev.forEach(x=>old[rowId(x)]=JSON.stringify(x));
+ const rows=next.filter(x=>old[rowId(x)]!==JSON.stringify(x)).map(x=>({id:rowId(x),v:x}));
+ if(rows.length)kkPost({a:'put',tab,rows}).then(r=>{KK.on=!!r.ok}).catch(()=>{KK.on=false});
+}
+function kkMerge(localArr,rows){
+ let chg=false;
+ rows.forEach(row=>{
+  const i=localArr.findIndex(x=>rowId(x)===row.id);
+  if(i<0){localArr.push(row.v);chg=true}
+  else if(JSON.stringify(localArr[i])!==JSON.stringify(row.v)){localArr[i]=row.v;chg=true}
+ });
+ return chg;
+}
+async function kkPull(){
+ if(!kkReady())return;
+ try{
+  const r=await kkPost({a:'pull',t:KK.t});
+  if(!r.ok){KK.on=false;return}
+  KK.on=true;let chg=false;
+  if((r.closes||[]).length){const cs=store.get('closes',[]);if(kkMerge(cs,r.closes)){storeSetRaw('closes',cs);chg=true}}
+  if((r.decisions||[]).length){const ds=store.get('decisions',[]);if(kkMerge(ds,r.decisions)){storeSetRaw('decisions',ds);chg=true}}
+  (r.kv||[]).forEach(row=>{if(row.id==='notice'){try{localStorage.setItem('kkotdan_notice',JSON.stringify(row.v))}catch(e){};chg=true}});
+  KK.t=r.t;
+  if(chg&&!kkBusy()&&logged())render();
+ }catch(e){KK.on=false}
+}
+function kkStart(){if(kkReady()&&!KK._iv){kkPull();KK._iv=setInterval(kkPull,12000)}}
+kkStart();
+/* 기상청 초단기실황 — 키가 있으면 Open-Meteo 대신 공식 데이터(김천 격자 87,96) */
+async function fetchKMA(){
+ const k=(sharedKeys().kma||'').trim();if(!k)return null;
+ const d=new Date(Date.now()-50*60000);const p=n=>String(n).padStart(2,'0');
+ const bd=''+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate()),bt=p(d.getHours())+'00';
+ const u=`https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getUltraSrtNcst?serviceKey=${encodeURIComponent(k)}&numOfRows=10&pageNo=1&dataType=JSON&base_date=${bd}&base_time=${bt}&nx=87&ny=96`;
+ const j=await (await fetch(u)).json();
+ const items=j?.response?.body?.items?.item;
+ if(!items)throw new Error(j?.response?.header?.resultMsg||j?.OpenAPI_ServiceResponse?.cmmMsgHeader?.returnAuthMsg||'응답 형식 오류');
+ const g=c=>items.find(i=>i.category===c)?.obsrValue;
+ return {t:Math.round(parseFloat(g('T1H'))),pty:parseInt(g('PTY')||'0')};
+}
+function applyKMA(r){
+ if(!r)return;
+ WX.t=r.t;WX.live=true;WX.src='기상청 실황';
+ if(r.pty>0)WX.desc=({1:'비',2:'진눈깨비',3:'눈',4:'소나기',5:'빗방울',6:'진눈깨비',7:'눈날림'})[r.pty]||'비';
+}
+fetchKMA().then(r=>{if(r){applyKMA(r);if(logged())render()}}).catch(()=>{});
+/* aT 경매 시세 — 중계 주소(구글 Apps Script)가 있으면 실시세로 교체 */
+async function fetchPrices(){
+ // 순서: 직접 입력한 중계 주소 → 꽃단 서버(?a=price, 30분 캐시) → data/price.json(저장된 실시세)
+ // 서버에 aT 키가 아직 없으면 숫자가 안 와서 자동으로 다음 걸로 넘어감
+ const custom=(sharedKeys().price||'').trim();
+ const tries=custom?[custom,'../data/price.json']:(KK.url?[KK.url+'?a=price','../data/price.json']:['../data/price.json']);
+ for(const u of tries){
+  try{
+   const j=await (await fetch(u)).json();
+   let n=0;GROUPS.forEach(g=>{if(j[g.id]>0){g.price=Math.round(j[g.id]);n++}});
+   if(n){window.__priceLive=true;window.__priceDate=(j._date||'').slice(5);if(logged())render();return n}
+  }catch(e){}
+ }
+ return 0;
+}
+fetchPrices().catch(()=>{});
+/* 단가: 양재 경매 시세 수준(1단 기준, 데모 보정) — 정식: aT 화훼유통정보 API(키·서버 중계 필요) */
+/* season: 국내 출하 성수기 월(null=연중 온실 출하) — 데모 보정값, 정식은 aT 월별 출하량으로 산출 */
+const GROUPS=[
+ {id:'rose',nm:'장미류',unit:'단',base:1100,price:7500,stock:820,life:4,season:null},
+ {id:'mum',nm:'소국',unit:'단',base:400,price:4800,stock:90,life:5,season:[9,10,11]},
+ {id:'lis',nm:'리시안셔스',unit:'단',base:210,price:9200,stock:60,life:3,season:[6,7,8,9,10]},
+ {id:'ger',nm:'거베라',unit:'단',base:290,price:4200,stock:410,life:3,season:null},
+ {id:'tul',nm:'튤립',unit:'단',base:140,price:6500,stock:150,life:4,season:[11,12,1,2,3]}];
+function seasonState(g){ // 1=제철, 0=연중, -1=비수기
+ if(!g.season)return 0;
+ return g.season.includes(new Date().getMonth()+1)?1:-1;
+}
+function seasonTxt(g){
+ if(!g.season)return '';
+ const s=g.season.join('·')+'월';
+ return seasonState(g)===1?`제철(${s}) — 수요·품질 상승기`:`비수기(제철 ${s}) — 물량 적고 단가 높음`;
+}
+/* 기온 기반 꽃 수명 보정: 서늘하면 +, 더우면 − (기상청 실황 기온 사용) */
+function lifeDays(g){
+ const t=WX.t;
+ let d=g.life;
+ if(t!=null){if(t<=5)d+=2;else if(t<=15)d+=1;else if(t>24)d-=1}
+ return Math.max(2,d);
+}
+const REASON_CHIPS=['예약분','행사','직접 입력'];
+function storeSetRaw(k,v){try{localStorage.setItem('kkotdan_p_'+k,JSON.stringify(v))}catch(e){}}
+const store={
+ get(k,d){try{const v=localStorage.getItem('kkotdan_p_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+ set(k,v){
+  if(k==='closes'||k==='decisions')kkPushRows(k,this.get(k,[]),v); // 서버에도 저장
+  storeSetRaw(k,v);
+ }};
+function today(){return new Date().toISOString().slice(0,10)}
+function applyZoom(){try{document.body.style.zoom=store.get('bigfont')?'1.15':''}catch(e){}}
+function dstr(off){const d=new Date();d.setDate(d.getDate()+off);return d.toISOString().slice(0,10)}
+function hashN(s){let h=0;for(let i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return Math.abs(h)}
+function rnd(s,min,max){return min+(hashN(s)%1000)/1000*(max-min)}
+function fmtN(n){return Math.round(n).toLocaleString('ko-KR')}
+
+/* ===== 예측 ===== */
+/* 서버 모드 + 마감 기록 8건 이상이면 실제 판매 데이터 기반, 아니면 규칙 기반 데모 */
+function realStats(gid){
+ if(!KK.url)return null;
+ const cs=closes().filter(c=>c.gid===gid&&c.sold!=null).slice(-60);
+ if(cs.length<8)return null;
+ const sold=cs.map(c=>Number(c.sold)||0);
+ const mean=sold.reduce((a,b)=>a+b,0)/sold.length;
+ if(mean<=0)return null;
+ const sd=Math.sqrt(sold.reduce((a,b)=>a+(b-mean)*(b-mean),0)/sold.length);
+ return {cs,mean,sd,n:cs.length};
+}
+function forecast(gid,date){
+ const g=GROUPS.find(x=>x.id===gid);
+ const rs=realStats(gid);
+ if(rs){
+  const wd2=new Date(date).getDay();
+  const wdRows=rs.cs.filter(c=>new Date(c.date).getDay()===wd2);
+  const wf=wdRows.length>=2?(wdRows.reduce((s,c)=>s+Number(c.sold),0)/wdRows.length)/rs.mean:1;
+  let demand=rs.mean*wf;
+  if(seasonState(g)===1)demand*=1.05;else if(seasonState(g)===-1)demand*=0.95;
+  const cv=Math.min(0.5,rs.sd/rs.mean);
+  const spread=Math.min(0.3,Math.max(0.08,cv));
+  const low=Math.max(0,Math.round(demand*(1-spread)/10)*10);
+  const high=Math.round(demand*(1+spread)/10)*10;
+  const inq=rs.cs.reduce((s,c)=>s+(Number(c.inq)||0),0);
+  const wst=rs.cs.reduce((s,c)=>s+(Number(c.waste)||0),0);
+  const waste=inq>0?Math.round(wst/inq*100):5;
+  const conf=Math.min(94,Math.max(62,Math.round(90-cv*60+Math.min(10,rs.n/6))));
+  return {low,high,mid:Math.round((low+high)/2/5)*5,conf,waste,price:g.price,real:rs.n,
+   reasons:[
+    `최근 마감 기록 ${rs.n}건의 실제 판매량 기준(하루 평균 ${fmtN(rs.mean)}${g.unit})`,
+    wdRows.length>=2?`같은 요일 평균 반영(${['일','월','화','수','목','금','토'][wd2]}요일 약 ${fmtN(rs.mean*wf)}${g.unit})`:'요일별 표본이 아직 적어 전체 평균 사용',
+    seasonTxt(g)||'연중 출하 품종',
+    `최근 폐기율 ${waste}% · 유통기한 약 ${lifeDays(g)}일(기온 ${WX.t!=null?WX.t+'° 반영':'보정 전'})`]};
+ }
+ const d=new Date(date);const wd=d.getDay();
+ let demand=g.base*rnd(gid+date,0.85,1.15);
+ if(wd===5||wd===6)demand*=1.18;            // 주말 앞
+ if(EVT&&(gid==='rose'||gid==='tul'))demand*=1.1;  // 행사 시즌 꽃다발 수요
+ if(seasonState(g)===1)demand*=1.06;        // 제철 수요 가점
+ if(seasonState(g)===-1)demand*=0.94;       // 비수기 감점
+ const conf=Math.round(rnd('c'+gid+date,68,90));
+ const spread=(108-conf)/100;
+ const low=Math.round(demand*(1-spread)/10)*10;
+ const high=Math.round(demand*(1+spread)/10)*10;
+ const waste=Math.max(3,Math.round(rnd('w'+gid+date,5,13)));
+ return {low,high,mid:Math.round((low+high)/2/5)*5,conf,waste,price:g.price,
+  reasons:[
+   `현 재고 ${fmtN(g.stock)}${g.unit} — 권장 하한의 ${Math.round(g.stock/low*100)}%`,
+   seasonTxt(g)||(wd>=4?'주말 수요 상승 패턴 반영':'평일 기본 수요 반영'),
+   EVT&&(gid==='rose'||gid==='tul')?EVT.t+' (꽃다발용 +10%)':'기념일 가점 없음',
+   `유통기한 약 ${lifeDays(g)}일(기온 ${WX.t!=null?WX.t+'° 반영':'보정 전'}) 내 소진 가능량 반영`]};
+}
+function status(g,f){
+ const out2=[dstr(-1),dstr(-2)].every(d=>closes().some(c=>c.date===d&&c.gid===g.id&&c.out));
+ if(g.stock<f.low*0.5||out2)return ['품절 위험','b-danger',2];
+ if(f.waste>10||g.life<=3&&g.stock>f.high)return ['폐기 주의','b-warn',1];
+ return ['안정','b-ok',0];
+}
+function decisions(){return store.get('decisions',[])}
+function closes(){return store.get('closes',[])}
+function myDecision(gid,date){return decisions().find(d=>d.gid===gid&&d.date===date)}
+
+/* ===== 지난 4주 데이터 시드 ===== */
+function seed(){
+ if(KK.url)return; // 진짜 서버 모드에서는 가짜 4주 기록을 만들지 않음
+ if(store.get('seeded'))return;
+ const ds=[],cs=[];
+ for(let off=-28;off<0;off++){
+  const date=dstr(off);
+  const applied=off>=-14; // 최근 2주 = AI 적용 후
+  GROUPS.forEach(g=>{
+   const f=forecast(g.id,date);
+   const final=applied?f.mid+Math.round(rnd('f'+g.id+date,-20,20)):Math.round(f.mid*rnd('o'+g.id+date,1.05,1.25));
+   const sold=Math.round(final*rnd('s'+g.id+date,applied?0.88:0.74,applied?0.99:0.9));
+   const waste=Math.max(0,final-sold-Math.round(rnd('l'+g.id+date,0,final*0.04)));
+   const out=(!applied&&rnd('x'+g.id+date,0,1)>0.82)||(applied&&rnd('x'+g.id+date,0,1)>0.94)?1:0;
+   ds.push({date,gid:g.id,low:f.low,high:f.high,final,reason:'',auto:1});
+   cs.push({date,gid:g.id,inq:final,sold,waste,out});
+  });
+ }
+ store.set('decisions',ds);store.set('closes',cs);store.set('seeded',1);
+}
+seed();
+
+/* ===== 라우팅 ===== */
+const app=document.getElementById('app');
+const isMobile=()=>window.matchMedia('(max-width:700px)').matches;
+function go(h){location.hash=h}
+window.addEventListener('hashchange',render);
+window.addEventListener('resize',()=>{clearTimeout(window.__rz);window.__rz=setTimeout(render,200)});
+function logged(){return store.get('login')}
+function render(){
+ closeOverlays();
+ if(!logged()){renderLogin();return}
+ const h=location.hash||'#/';
+ const [_,name,arg]=h.split('/');
+ if(isMobile()){renderMobile(name,arg);return}
+ const map={'':pcHome,detail:pcDetail,history:pcHistory,close:pcClose,report:pcReport,settings:pcSettings,alerts:pcAlerts};
+ (map[name||'']||pcHome)(arg);
+ window.scrollTo(0,0);
+}
+
+/* ===== 로그인 (B-00) ===== */
+let loginFails=store.get('fails',0);
+function renderLogin(){
+ app.innerHTML=`<div class="login"><div class="lbox">
+  <div class="logo">${I.flower.replace(/#fff/g,'#143D2B').replace('#0E281D','#fff')}<h1>꽃단 <span style="font-size:12px;background:var(--grn-l);color:var(--grn);border-radius:6px;padding:3px 8px;vertical-align:middle;letter-spacing:0">파트너</span></h1></div>
+  <div class="ls">도매 발주 대시보드</div>
+  <div id="lerr"></div>
+  <input id="lph" inputmode="tel" placeholder="휴대폰 번호" value="010-1234-5678">
+  <input id="lpw" type="password" placeholder="비밀번호" onkeydown="if(event.key==='Enter')doLogin()">
+  <button class="btn solid" style="width:100%;min-height:50px" onclick="doLogin()">로그인</button>
+  <div class="hint">베타 계정은 본사가 발급합니다 — 가입 화면이 없어요.<br>계정 문의: ${SHOP.hq} ${SHOP.tel}<br><b>체험 계정: 010-1234-5678 / 1234</b></div>
+ </div></div>`;
+}
+function doLogin(){
+ const locked=store.get('lockUntil',0);
+ if(Date.now()<locked){document.getElementById('lerr').innerHTML=`<div class="err">비밀번호가 5번 틀려 10분 동안 잠겼어요. ${SHOP.tel}으로 연락 주세요.</div>`;return}
+ const ph=document.getElementById('lph').value.replace(/\D/g,'');
+ const pw=document.getElementById('lpw').value;
+ if(ph==='01012345678'&&pw==='1234'){
+  store.set('login',1);store.set('fails',0);loginFails=0;
+  const first=!store.get('onboarded');
+  render();
+  if(first){store.set('onboarded',1);toast('처음이시죠? 아침엔 권장 범위 확인, 저녁엔 마감 기록 — 이 둘이면 됩니다')}
+  return;
+ }
+ loginFails++;store.set('fails',loginFails);
+ if(loginFails>=5){store.set('lockUntil',Date.now()+10*60*1000);store.set('fails',0);loginFails=0;
+  document.getElementById('lerr').innerHTML=`<div class="err">비밀번호가 5번 틀려 10분 동안 잠겼어요. ${SHOP.tel}으로 연락 주세요.</div>`;
+ }else{
+  document.getElementById('lerr').innerHTML=`<div class="err">${ph.length<10?'등록되지 않은 번호예요. 계정 문의로 연락 주세요.':'비밀번호가 달라요. ('+loginFails+'/5)'}</div>`;
+ }
+}
+
+/* ===== PC 공통 ===== */
+function shell(active,content,headHtml){
+ const navs=[['','home','홈 — 오늘의 발주'],['history','list','발주 이력'],['close','pen','마감 기록'],['report','chart','주간 리포트'],['settings','gear','설정']];
+ app.innerHTML=`<div class="topbar">
+  <span class="tlogo">${I.flower}<b>꽃단</b><span class="tag">파트너</span></span>
+  <nav>${navs.map(n=>`<button class="${active===n[0]?'on':''}" onclick="go('#/${n[0]}')">${n[2].split(' — ')[0]}</button>`).join('')}</nav>
+ </div>
+ <div class="layout">
+  <aside class="side">
+   <div class="logo">${I.flower}<b>꽃단</b><span class="tag">파트너</span></div>
+   <nav>${navs.map(n=>`<button class="${active===n[0]?'on':''}" onclick="go('#/${n[0]}')">${I[n[1]]}${n[2]}</button>`).join('')}</nav>
+   <div class="user"><span class="av"></span><div><div style="font-size:12px;font-weight:500">${SHOP.name}</div><div style="font-size:11px;color:#6F937F">${SHOP.owner} 님 · 베타</div></div></div>
+  </aside>
+  <main class="main">${headHtml||''}${content}</main>
+ </div>
+ <div class="mwrap">${mobileContent||''}</div>
+ <div class="notipanel" id="notipanel"></div>`;
+}
+let mobileContent='';
+function notis(){
+ const t=today();const out=[];
+ try{const n=JSON.parse(localStorage.getItem('kkotdan_notice'));
+  if(n&&n.text&&(new Date(t)-new Date(n.date))/86400000<3)out.push({b:'본사 공지 — '+n.text,s:SHOP.hq+' · '+n.date.slice(5)+' '+(n.at||''),h:'#/alerts'});}catch(e){}
+ GROUPS.forEach(g=>{const f=forecast(g.id,t);const [s]=status(g,f);
+  if(s==='품절 위험')out.push({b:`${g.nm} 품절 위험`,s:`재고가 권장 하한의 ${Math.round(g.stock/f.low*100)}% · 오늘 06:10`,h:'#/detail/'+g.id});
+  if(s==='폐기 주의')out.push({b:`${g.nm} 폐기 주의`,s:'유통기한 임박 — 할인 판매 제안 · 오늘 06:10',h:'#/detail/'+g.id});});
+ if(!todayClosed())out.push({b:'마감 기록',s:'오늘 기록은 저녁에 — 19:30에 알림을 드려요',h:'#/close'});
+ return out;
+}
+function toggleNoti(){
+ const p=document.getElementById('notipanel');
+ if(p.classList.contains('on')){p.classList.remove('on');return}
+ const n=notis();
+ p.innerHTML=`<b style="font-size:14px;display:block;padding:4px 8px 10px">알림</b>`+
+  (n.length?n.map(x=>`<button class="n" style="width:100%;text-align:left" onclick="go('${x.h}')"><b>${x.b}</b><span>${x.s}</span></button>`).join(''):'<div class="sm mut" style="padding:8px">새 알림이 없어요</div>')+
+  `<button style="width:100%;text-align:center;padding:10px 0 4px;font-size:12px;font-weight:700;color:var(--grn)" onclick="go('#/alerts')">전체 보기 ›</button>`;
+ p.classList.add('on');
+}
+function todayClosed(){return closes().some(c=>c.date===today())}
+function pendingGroups(){
+ const t=today();
+ return GROUPS.filter(g=>!myDecision(g.id,t))
+  .sort((a,b)=>status(b,forecast(b.id,t))[2]-status(a,forecast(a.id,t))[2]);
+}
+function weekSaved(){
+ // 최근 7일 vs 이전 7일 폐기 절감액 간단 계산
+ const cs=closes();const t=new Date();
+ let recent=0,before=0;
+ cs.forEach(c=>{
+  const diff=(t-new Date(c.date))/86400000;
+  const g=GROUPS.find(x=>x.id===c.gid);
+  if(diff<=7)recent+=c.waste*g.price;
+  else if(diff<=14)before+=c.waste*g.price;
+ });
+ return Math.max(0,before-recent);
+}
+
+/* ===== B-01 홈 ===== */
+function pcHome(){
+ const t=today();
+ const rows=GROUPS.map(g=>{const f=forecast(g.id,t);const dec=myDecision(g.id,t);const st=status(g,f);return {g,f,dec,st}})
+  .sort((a,b)=>(b.dec?-1:b.st[2])-(a.dec?-1:a.st[2]));
+ const pend=pendingGroups();
+ const totalMid=rows.reduce((s,r)=>s+r.f.mid,0);
+ const avgConf=Math.round(rows.reduce((s,r)=>s+r.f.conf,0)/rows.length);
+ const danger=rows.filter(r=>r.st[0]==='품절 위험');
+ const head=`<div class="phead">
+   <div><h1 class="serif">좋은 아침입니다, ${SHOP.owner} 사장님</h1>
+   <div class="sub">${new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'long'})} · ${wxLine()} · ${CTX.event}</div></div>
+   <div style="display:flex;gap:10px;align-items:center">
+    <button class="iconbtn card" style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center" onclick="toggleNoti()">${I.bell}</button>
+    <button class="btn solid pill" ${pend.length?'':'disabled'} onclick="startReview()">${pend.length?`미확정 ${pend.length}건 검토 시작`:'오늘 발주 끝'}</button>
+   </div></div>`;
+ const yMiss=!closes().some(c=>c.date===dstr(-1));
+ const content=`
+  ${yMiss?`<div class="card" style="display:flex;align-items:center;gap:12px;padding:14px 18px;margin-bottom:14px;background:#FFFBEB;border-color:#F2E4B5;flex-wrap:wrap">
+   <b style="font-size:13px;color:#7A6320;flex:1;min-width:200px">어제 마감 기록이 비어 있어요 — 채우면 다음 주 예측이 더 정확해져요</b>
+   <button class="btn solid" style="min-height:38px;font-size:13px" onclick="go('#/close/-1')">어제 기록 채우기</button></div>`:''}
+  <div class="kpis">
+   <div class="kpi"><div class="l">오늘 권장 발주</div><div class="v">${fmtN(totalMid)}단</div><div class="s">품종군 5개 합계(중앙값)</div></div>
+   <div class="kpi"><div class="l">예상 폐기율</div><div class="v">${(rows.reduce((s,r)=>s+r.f.waste,0)/rows.length).toFixed(1)}%</div><div class="s">지난주 14.5%</div></div>
+   <div class="kpi"><div class="l">품절 위험</div><div class="v" style="color:${danger.length?'var(--red)':'var(--ink)'}">${danger.length}개 품종군</div><div class="s">${danger.map(d=>d.g.nm).join(' · ')||'없음'}</div></div>
+   <div class="kpi"><div class="l">평균 신뢰도</div><div class="v">${avgConf}%</div><div class="s">${avgConf>=85?'높음':avgConf>=70?'보통':'참고용'} · ${GROUPS.some(g=>realStats(g.id))?'실데이터 예측':KK.url?'기록 쌓는 중':'데모 예측'}</div></div>
+  </div>
+  <div class="grid2">
+   <div class="card tcard">
+    <h2>품종군별 권장 발주</h2><div class="ts">위험한 것부터 · 확정 수정은 오늘 22:00까지</div>
+    <table><thead><tr><th>품종군</th><th>권장 범위</th><th>신뢰도</th><th>상태</th><th style="text-align:right">확정</th></tr></thead><tbody>
+    ${rows.map(r=>`<tr class="rowbtn ${r.st[0]==='품절 위험'&&!r.dec?'hot':''}" onclick="go('#/detail/${r.g.id}')">
+     <td><div style="font-weight:700;font-size:15px">${r.g.nm}${seasonState(r.g)===1?' <span class="badge b-done" style="font-size:10px;padding:2px 8px;vertical-align:2px">제철</span>':seasonState(r.g)===-1?' <span class="badge b-warn" style="font-size:10px;padding:2px 8px;vertical-align:2px">비수기</span>':''}</div><div class="xs mut" style="margin-top:3px">재고 ${fmtN(r.g.stock)}단 · ${fmtN(r.f.price)}원 ${(d=>d>0?`<span style="color:var(--red)">▲${fmtN(d)}</span>`:d<0?`<span style="color:#2E8B64">▼${fmtN(-d)}</span>`:'')(Math.round(rnd('d'+r.g.id+t,-2.4,2.6))*100)}</div></td>
+     <td style="font-weight:700;color:var(--grn);font-size:15px">${fmtN(r.f.low)}~${fmtN(r.f.high)}단</td>
+     <td>${gauge(r.f.conf)}</td>
+     <td><span class="badge ${r.st[1]}">${r.st[0]}</span></td>
+     <td style="text-align:right">${r.dec?`<span class="badge b-done">확정 ${fmtN(r.dec.final)}단</span>`:'<span class="btn line pill" style="min-height:34px;padding:0 14px;font-size:12px">확정하기</span>'}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="xs mut" style="margin-top:12px">AI는 권장 범위와 신뢰도만 제시해요. 최종 발주량은 상세에서 사장님이 정합니다. (${GROUPS.some(g=>realStats(g.id))?'예측: 실제 마감 기록 기반':KK.url?'예측: 마감 기록이 품종별 8건 쌓이면 실데이터로 전환':'베타: 규칙 기반 데모 예측'} · 단가 ${window.__priceLive?'aT 양재 경매 실시세 '+(window.__priceDate||''):'경매 시세 수준 보정값'})</div>
+   </div>
+   <div>
+    ${(a=>`<div class="card scard advice"><div class="t">${I.flower}오늘의 조언</div>
+     <p>${a.t}</p>
+     <a href="${a.h}">근거 보기 →</a></div>`)(
+      WX.live&&WX.rain>=60?{t:`비 예보 ${WX.rain}% — 매장 방문이 줄어요. 꽃다발용(장미·튤립) 하한은 낮추고, 실내용 화분·바구니 물량은 유지하는 걸 권해요.`,h:'#/detail/rose'}
+      :new Date().getDay()>=4?{t:`${EVT?EVT.n+'에 주말까지 겹쳐':'주말을 앞두고'} 꽃다발용 장미·튤립 수요가 늘어요. 오늘 발주 하한을 10% 올려 두는 걸 권해요.`,h:'#/detail/rose'}
+      :{t:'주 초반은 수요가 낮은 구간이에요. 유통기한 짧은 리시안셔스·거베라는 권장 하한 쪽으로 확정하는 걸 권해요.',h:'#/detail/lis'})}
+    <div class="card scard money"><div class="l sm mut">이번 주 아낀 돈</div>
+     <div class="v serif">${fmtN(weekSaved())}원</div>
+     <div class="xs mut" style="margin-top:6px">적용 전 주와 폐기 손실 비교 · <a href="#/report" style="color:var(--grn);font-weight:700;text-decoration:none">리포트 보기 →</a></div></div>
+    <div class="card scard"><div style="display:flex;justify-content:space-between"><b style="font-size:14px">이번 주 기록률</b><b style="color:var(--grn)">${recordRate()}%</b></div>
+     <div class="pbar"><i style="width:${recordRate()}%"></i></div>
+     <div class="xs mut">90% 넘기면 예측 정확도 표시가 올라가요</div></div>
+   </div>
+  </div>`;
+ shell('',content,head);
+}
+function gauge(c){
+ const col=c>=85?'#2E8B64':c>=70?'#8FAE9B':'#C9A25A';
+ return `<span class="gauge"><span class="bar"><span class="fill" style="width:${c}%;background:${col}"></span></span><span class="sm" style="color:#6B6F66">${c}%${c<70?' <span class="badge b-warn">참고용</span>':''}</span></span>`;
+}
+function recordRate(){
+ const cs=closes();let days=0;
+ for(let off=-6;off<=0;off++){if(cs.some(c=>c.date===dstr(off)))days++}
+ return Math.round(days/7*100);
+}
+function startReview(){
+ const p=pendingGroups();
+ if(p.length)go('#/detail/'+p[0].id);
+}
+
+/* ===== B-02 상세·확정 ===== */
+let finalVal=0,pickedReason='';
+function pcDetail(gid){
+ const g=GROUPS.find(x=>x.id===gid)||GROUPS[0];
+ const t=today();const f=forecast(g.id,t);const dec=myDecision(g.id,t);
+ const pend=pendingGroups();const idx=pend.findIndex(x=>x.id===g.id);
+ finalVal=dec?dec.final:f.mid;pickedReason=dec?dec.reason:'';
+ const hist=[];
+ for(let w=8;w>=1;w--){
+  let sum=0,n=0;
+  closes().forEach(c=>{const diff=(new Date(t)-new Date(c.date))/86400000;
+   if(c.gid===g.id&&diff<=w*7&&diff>(w-1)*7){sum+=c.sold;n++}});
+  hist.push(n?Math.round(sum/n):Math.round(g.base*0.9));
+ }
+ const maxv=Math.max(...hist,f.high);
+ const content=`
+  <div class="dgrid">
+   <div class="card tcard">
+    <h2>최근 8주 판매 추이 + 다음 주 예측</h2><div class="ts">막대: 주 평균 실판매 · 점선: 예측 범위(중앙값)</div>
+    <div class="chart">
+     ${hist.map((v,i)=>`<div class="col"><span class="cv">${fmtN(v)}</span><div class="bar" style="height:${Math.max(8,v/maxv*114)}px"></div><span class="xl">${8-i}주 전</span></div>`).join('')}
+     <div class="col f"><span class="cv">${fmtN(f.mid)}</span><div class="bar" style="height:${Math.max(8,f.mid/maxv*114)}px"></div><span class="xl" style="color:var(--grn);font-weight:700">예측</span></div>
+    </div>
+    <div class="whybox"><b>권장 근거</b><ul>${f.reasons.map(r=>`<li>${r}</li>`).join('')}</ul></div>
+   </div>
+   <div class="card tcard decide">
+    <div class="sm mut">AI 권장${f.conf<70?' — 참고용 (계절평균 '+fmtN(Math.round(g.base))+'단 병기)':''}</div>
+    <div class="range" style="color:var(--grn)">${fmtN(f.low)} ~ ${fmtN(f.high)}단</div>
+    <div class="conf">${gauge(f.conf)} <span class="sm mut">· 권장가 ${fmtN(f.price)}원</span></div>
+    <div class="sm" style="font-weight:700;margin-bottom:4px">최종 발주량 <span class="xs mut" style="font-weight:400">(기본값 = 권장 중앙값)</span></div>
+    <div class="numwrap">
+     <button class="stepbtn" onpointerdown="holdStart(-10)" onpointerup="holdEnd()" onpointerleave="holdEnd()" onclick="clickBump(-10)">−10</button>
+     <input id="finalin" inputmode="numeric" value="${finalVal}" onchange="finalVal=parseInt(this.value)||0">
+     <button class="stepbtn" onpointerdown="holdStart(10)" onpointerup="holdEnd()" onpointerleave="holdEnd()" onclick="clickBump(10)">+10</button>
+    </div>
+    <div class="xs mut" style="margin:-8px 0 14px;text-align:center">10단씩 · 길게 누르면 50단씩</div>
+    <div class="sm" style="font-weight:700;margin-bottom:8px">수정 사유 <span class="xs mut" style="font-weight:400">(선택 · 재학습에 반영)</span></div>
+    <div class="chips">${REASON_CHIPS.map(c=>`<button class="chip ${pickedReason===c?'on':''}" onclick="pickReason('${c}',this)">${c}</button>`).join('')}</div>
+    <input id="freereason" placeholder="직접 입력" style="width:100%;margin-bottom:16px;display:${pickedReason==='직접 입력'?'block':'none'}">
+    <button class="btn solid" id="decbtn" style="width:100%;min-height:50px" onclick="confirmDecide('${g.id}')">${dec?'수정해서 다시 확정':fmtN(finalVal)+'단 확정'}</button>
+    <div class="xs mut" style="margin-top:10px;text-align:center">확정 후 오늘 22:00까지 수정 가능 ${idx>=0&&pend.length>1?`· 확정하면 다음: ${pend[idx+1]?pend[idx+1].nm:'완료'}`:''}</div>
+   </div>
+  </div>`;
+ const head=`<div class="phead"><div>
+   <button onclick="go('#/')" style="display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px;margin-bottom:8px">${I.back} 홈으로</button>
+   <h1 class="serif">${g.nm} · ${new Date(Date.now()+86400000).toLocaleDateString('ko-KR',{month:'long',day:'numeric'})} 발주 ${idx>=0?`<span class="sm mut">(검토 ${idx+1}/${pend.length})</span>`:''}</h1>
+   </div></div>`;
+ shell('',content,head);
+ document.getElementById('finalin').value=finalVal;
+}
+/* 길게 누르면 50단씩 */
+let holdT=null,holdI=null,held=false;
+function holdStart(n){held=false;holdT=setTimeout(()=>{held=true;holdI=setInterval(()=>bump(n*5),160)},450)}
+function holdEnd(){clearTimeout(holdT);clearInterval(holdI)}
+function clickBump(n){if(held){held=false;return}bump(n)}
+function bump(n){finalVal=Math.max(0,finalVal+n);const el=document.getElementById('finalin');if(el)el.value=finalVal;
+ const mel=document.getElementById('mfinal');if(mel)mel.textContent=finalVal;
+ const db=document.getElementById('decbtn');if(db&&db.textContent.includes('단 확정'))db.textContent=fmtN(finalVal)+'단 확정';
+ const mb=document.querySelector('.mdetail .mcta');if(mb)mb.textContent=fmtN(finalVal)+'단 확정';}
+function pickReason(c,el){
+ pickedReason=c;
+ document.querySelectorAll('.chips .chip').forEach(x=>x.classList.remove('on'));
+ el.classList.add('on');
+ const fr=document.getElementById('freereason');if(fr)fr.style.display=c==='직접 입력'?'block':'none';
+}
+function confirmDecide(gid){
+ const g=GROUPS.find(x=>x.id===gid);const f=forecast(gid,today());
+ const el=document.getElementById('finalin');if(el)finalVal=parseInt(el.value)||finalVal;
+ const hour=new Date().getHours();
+ const reason=pickedReason==='직접 입력'?(document.getElementById('freereason')?.value||'직접 입력'):pickedReason;
+ const outOfRange=finalVal<f.low||finalVal>f.high;
+ const doSave=()=>{saveDecision(gid,f,reason);};
+ if(hour>=22){
+  openConfirm('내일 발주로 저장할까요?',`오늘 발주는 22:00에 마감됐어요.<br>이 수정은 다음 날 발주에 반영돼요.`,'취소','내일로 저장',doSave);
+ }else if(outOfRange){
+  const diff=finalVal<f.low?`하한보다 ${fmtN(f.low-finalVal)}단 적어요`:`상한보다 ${fmtN(finalVal-f.high)}단 많아요`;
+  openConfirm(`${fmtN(finalVal)}단으로 발주할까요?`,`AI 권장 ${fmtN(f.low)}~${fmtN(f.high)}단 — ${diff}.${reason?'<br>수정 사유: '+reason:''}`,'다시 볼게요','확정',doSave);
+ }else{doSave()}
+}
+function saveDecision(gid,f,reason){
+ closeOverlays();
+ const t=today();
+ const ds=decisions().filter(d=>!(d.gid===gid&&d.date===t));
+ ds.push({date:t,gid,low:f.low,high:f.high,final:finalVal,reason:reason||'',at:new Date().toTimeString().slice(0,5)});
+ store.set('decisions',ds);
+ const g=GROUPS.find(x=>x.id===gid);
+ toast(`${g.nm} ${fmtN(finalVal)}단 확정됨`,()=>{store.set('decisions',decisions().filter(d=>!(d.gid===gid&&d.date===t)));render()});
+ const pend=pendingGroups();
+ if(pend.length){setTimeout(()=>go('#/detail/'+pend[0].id),500)}
+ else{setTimeout(()=>{openConfirm('오늘 발주 끝!',`품종군 ${GROUPS.length}개 확정 완료 — 총 ${fmtN(decisions().filter(d=>d.date===t).reduce((s,d)=>s+d.final,0))}단.<br>저녁 마감 기록도 잊지 마세요.`,'홈으로','마감 기록으로',()=>{closeOverlays();go('#/close')});
+  document.querySelector('.confirm .btns .ghost').onclick=()=>{closeOverlays();go('#/')};},500)}
+}
+
+/* ===== B-03 이력 ===== */
+let histFilter='all';
+function pcHistory(){
+ const rows=[];
+ decisions().slice().reverse().slice(0,120).forEach(d=>{
+  if(histFilter!=='all'&&d.gid!==histFilter)return;
+  if(rows.length>=60)return;
+  const c=closes().find(x=>x.gid===d.gid&&x.date===d.date);
+  const g=GROUPS.find(x=>x.id===d.gid);
+  let result='진행 중';
+  if(c){
+   if(c.out)result='결품';
+   else if(c.waste>c.inq*0.12)result='폐기 '+Math.round(c.waste/c.inq*100)+'%';
+   else if(d.final>d.high&&c.sold>d.high)result='품절 면함';
+   else result='적중';
+  }
+  rows.push({d,c,g,result,out:d.final<d.low||d.final>d.high});
+ });
+ const content=`<div class="card tcard">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+   <div><h2>발주 이력</h2><div class="ts">AI 권장 vs 최종 확정 vs 실제 결과 — 최근 60건</div></div>
+   <button class="btn ghost" onclick="downloadCSV()">CSV 내려받기</button></div>
+  <div class="chips">${[['all','전체'],...GROUPS.map(g=>[g.id,g.nm])].map(f=>`<button class="chip ${histFilter===f[0]?'on':''}" onclick="histFilter='${f[0]}';render()">${f[1]}</button>`).join('')}</div>
+  <table><thead><tr><th>날짜</th><th>품종군</th><th>AI 권장</th><th>최종 확정</th><th>실판매</th><th>폐기</th><th>결과</th><th>수정 사유</th></tr></thead><tbody>
+  ${rows.map(r=>`<tr ${r.out?'style="background:#FFFBEB"':''}>
+   <td class="mut">${r.d.date.slice(5)}</td><td style="font-weight:700">${r.g.nm}</td>
+   <td class="mut">${fmtN(r.d.low)}~${fmtN(r.d.high)}</td><td style="font-weight:700">${fmtN(r.d.final)}</td>
+   <td>${r.c?fmtN(r.c.sold):'<span class="mut">집계 전</span>'}</td><td>${r.c?fmtN(r.c.waste):'-'}</td>
+   <td><span class="badge ${r.result==='적중'?'b-done':r.result==='결품'?'b-danger':r.result.startsWith('폐기')?'b-warn':r.result==='품절 면함'?'b-done':'b-ok'}">${r.result}</span></td>
+   <td class="mut sm">${r.d.reason||'-'}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="xs mut" style="margin-top:12px">노란 행 = 권장 범위 밖 확정. ‘품절 면함’ = 범위 밖 상향이 맞았던 날 — 사장님이 AI를 이긴 기록이에요.</div>
+ </div>`;
+ shell('history',content,`<div class="phead"><h1 class="serif">발주 이력</h1></div>`);
+}
+function downloadCSV(){
+ let csv='﻿날짜,품종군,권장하한,권장상한,최종확정,실판매,폐기,결품,수정사유\n';
+ decisions().forEach(d=>{
+  const c=closes().find(x=>x.gid===d.gid&&x.date===d.date)||{};
+  const g=GROUPS.find(x=>x.id===d.gid);
+  csv+=[d.date,g.nm,d.low,d.high,d.final,c.sold??'',c.waste??'',c.out??'',(d.reason||'').replace(/,/g,' ')].join(',')+'\n';
+ });
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ a.download='꽃단_발주이력_'+today()+'.csv';a.click();
+ toast('CSV 파일을 내려받았어요');
+}
+
+/* ===== B-04 마감 기록 ===== */
+let closeOff=0;
+function pcClose(arg){
+ closeOff=Math.max(-2,Math.min(0,parseInt(arg)||0));
+ const t=dstr(closeOff);
+ const existing=closes().filter(c=>c.date===t);
+ const dayNm=o=>o===0?'오늘':o===-1?'어제':'그제';
+ const content=`<div class="card tcard">
+  <div class="chips">${[0,-1,-2].map(o=>`<button class="chip ${closeOff===o?'on':''}" onclick="go('#/close/${o}')">${dayNm(o)} ${dstr(o).slice(5)}</button>`).join('')}</div>
+  <h2>${dayNm(closeOff)} 마감 기록</h2>
+  <div class="ts">이번 주 기록률 ${recordRate()}% · 과거 수정은 3일까지 — 90% 넘기면 예측 정확도 표시가 올라가요</div>
+  <table><thead><tr><th>품종군</th><th>입고 (자동)</th><th>실판매</th><th>폐기</th><th>결품</th></tr></thead><tbody>
+  ${GROUPS.map(g=>{
+   const dec=myDecision(g.id,t);
+   const ex=existing.find(c=>c.gid===g.id);
+   return `<tr><td style="font-weight:700">${g.nm}</td>
+    <td class="mut">${dec?fmtN(dec.final)+'단':'<span class="xs">확정 없음</span>'}</td>
+    <td><input class="closein" id="s_${g.id}" inputmode="numeric" value="${ex?ex.sold:''}" placeholder="0"></td>
+    <td><input class="closein" id="w_${g.id}" inputmode="numeric" value="${ex?ex.waste:''}" placeholder="0"></td>
+    <td><input class="closein" id="o_${g.id}" inputmode="numeric" value="${ex?ex.out:''}" placeholder="0"></td></tr>`}).join('')}
+  </tbody></table>
+  <div style="display:flex;gap:10px;margin-top:18px;align-items:center">
+   <button class="btn ghost" onclick="copyYesterday()">어제와 같게 채우기</button>
+   <button class="btn solid" onclick="saveClose()">저장</button>
+   <span class="xs mut">빈칸이 있으면 0으로 저장할지 물어봐요 · 과거 수정은 3일까지</span>
+  </div></div>`;
+ shell('close',content,`<div class="phead"><h1 class="serif">마감 기록</h1><div class="sub" style="margin-top:0">하루 한 번, 숫자 세 개면 됩니다</div></div>`);
+}
+function copyYesterday(){
+ const y=closes().filter(c=>c.date===dstr(closeOff-1));
+ if(!y.length){toast('어제 기록이 없어요');return}
+ y.forEach(c=>{
+  const s=document.getElementById('s_'+c.gid),w=document.getElementById('w_'+c.gid),o=document.getElementById('o_'+c.gid);
+  if(s)s.value=c.sold;if(w)w.value=c.waste;if(o)o.value=c.out;
+ });
+ toast('어제 기록을 채웠어요 — 수정해서 저장하세요');
+}
+function saveClose(){
+ const t=dstr(closeOff);
+ const empty=GROUPS.filter(g=>{
+  const s=document.getElementById('s_'+g.id)?.value;
+  return s===''||s===undefined;
+ });
+ const doSave=()=>{
+  closeOverlays();
+  let cs=closes().filter(c=>c.date!==t);
+  GROUPS.forEach(g=>{
+   const dec=myDecision(g.id,t);
+   cs.push({date:t,gid:g.id,inq:dec?dec.final:0,
+    sold:parseInt(document.getElementById('s_'+g.id)?.value)||0,
+    waste:parseInt(document.getElementById('w_'+g.id)?.value)||0,
+    out:parseInt(document.getElementById('o_'+g.id)?.value)||0});
+  });
+  store.set('closes',cs);
+  toast((closeOff===0?'오늘':closeOff===-1?'어제':'그제')+' 마감을 저장했어요 — 기록률 '+recordRate()+'%');
+  render();
+ };
+ if(empty.length){
+  openConfirm(`${empty.map(g=>g.nm).join('·')}를 0으로 저장할까요?`,'실판매·폐기를 입력하지 않았어요.<br>0이 맞으면 저장을 누르세요.','돌아가기','0으로 저장',doSave);
+ }else doSave();
+}
+
+/* ===== B-05 리포트 ===== */
+function pcReport(){
+ const cs=closes();const t=new Date();
+ function rate(fromD,toD){
+  let inq=0,waste=0,outDays=0,days=0;
+  cs.forEach(c=>{const diff=(t-new Date(c.date))/86400000;
+   if(diff>fromD&&diff<=toD){inq+=c.inq;waste+=c.waste;outDays+=c.out?1:0;days++}});
+  return {waste:inq?waste/inq*100:0,out:days?outDays/days*100:0};
+ }
+ const before=rate(14,28),after=rate(0,14);
+ const saved=weekSaved();
+ const weeks=[];
+ for(let w=4;w>=1;w--){const r=rate((w-1)*7,w*7);weeks.push(r.waste)}
+ // 전 2주(적용 전)·후 2주 — 주차별 4막대
+ const maxw=Math.max(...weeks,1);
+ const worst=(()=>{let m=null,mw=0;GROUPS.forEach(g=>{let w=0;cs.forEach(c=>{if(c.gid===g.id&&(t-new Date(c.date))/86400000<=7)w+=c.waste});if(w>mw){mw=w;m=g}});return m})();
+ const content=`
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+   <div class="kpi"><div class="l">폐기율 (전 2주 → 후 2주)</div><div class="v">${before.waste.toFixed(1)}% → ${after.waste.toFixed(1)}%</div><div class="s">목표 15% 이하</div></div>
+   <div class="kpi"><div class="l">결품 발생일 비율</div><div class="v">${before.out.toFixed(0)}% → ${after.out.toFixed(0)}%</div><div class="s">목표 6% 이하</div></div>
+   <div class="kpi money"><div class="l">이번 주 아낀 돈</div><div class="v serif">${fmtN(saved)}원</div><div class="s">폐기 손실, 전주 대비</div></div>
+  </div>
+  <div class="grid2">
+   <div class="card tcard">
+    <h2>주차별 폐기율</h2><div class="ts">밝은 막대: 적용 전 · 진한 막대: 적용 후</div>
+    <div class="chart" style="height:170px">
+     ${weeks.map((v,i)=>`<div class="col"><span class="cv" ${i>=2?'style="color:var(--grn);font-weight:700"':''}>${v.toFixed(1)}%</span><div class="bar" style="height:${Math.max(8,v/maxw*124)}px;${i>=2?'background:#4B6B58':''}"></div><span class="xl">${4-i}주 전</span></div>`).join('')}
+    </div>
+   </div>
+   <div class="card scard">
+    <b style="font-size:14px">요약</b>
+    <p class="sm" style="color:#55594F;line-height:1.7;margin-top:8px">
+     이번 주 폐기는 ${worst?worst.nm:'거베라'}에 몰렸어요. 비 예보가 반영 전이라, 다음 주부터 우천일 ${worst?worst.nm:'거베라'} 권장량을 낮춥니다.</p>
+    <div class="xs mut" style="margin-top:10px">자동 작성(규칙 기반) · 숫자는 기록 실값</div>
+   </div>
+  </div>`;
+ shell('report',content,`<div class="phead"><h1 class="serif">주간 리포트</h1><div class="sub" style="margin-top:0">적용 전 2주 vs 후 2주 — 같은 기준으로만 비교합니다</div></div>`);
+}
+
+/* ===== B-06 알림 ===== */
+function pcAlerts(){
+ const now=notis();
+ const past=[['어제','재학습 완료 — 다음 주 예측에 반영됐어요 (WAPE 21.4→19.8%)'],
+  ['어제','마감 기록 저장됨 — 기록률 100%'],
+  [dstr(-2).slice(5),'소국 폐기 주의 — 할인 판매 제안'],
+  [dstr(-3).slice(5),'리마인드: 마감 기록은 저녁 19:30에 알려 드려요']];
+ const content=`<div class="card tcard" style="max-width:640px">
+  <h2>오늘</h2><div class="ts">탭하면 해당 화면으로 가요</div>
+  ${now.length?now.map(x=>`<button style="display:block;width:100%;text-align:left;padding:14px 4px;border-bottom:1px solid #F6F4EE" onclick="go('${x.h}')">
+   <b style="font-size:14px;display:block">${x.b}</b><span class="sm mut">${x.s}</span></button>`).join(''):'<div class="sm mut" style="padding:8px 0 16px">새 알림이 없어요</div>'}
+  <h2 style="margin-top:22px">지난 알림</h2>
+  ${past.map(x=>`<div style="padding:12px 4px;border-bottom:1px solid #F6F4EE"><span class="xs mut">${x[0]}</span><div class="sm" style="color:#55594F;margin-top:2px">${x[1]}</div></div>`).join('')}
+  <div class="xs mut" style="margin-top:14px">품절·폐기 위험 알림은 끌 수 없어요 — 돈과 직결되는 알림이라서요.</div>
+ </div>`;
+ shell('',content,`<div class="phead"><div><button onclick="go('#/')" style="display:flex;align-items:center;gap:6px;color:var(--mut);font-size:13px;margin-bottom:8px">${I.back} 홈으로</button><h1 class="serif">알림</h1></div></div>`);
+}
+
+/* ===== B-07 설정 ===== */
+function pcSettings(){
+ const content=`<div class="card tcard" style="max-width:640px">
+  ${[['업체 정보',SHOP.name+' · 010-1234-5678','본사 변경 요청'],
+     ['즐겨찾는 품종군','장미류 · 소국 · 거베라','편집'],
+     ['알림 받기','위험 알림 켬(끌 수 없음) · 리마인드 19:30','변경'],
+     ['구독','베타 무료 — 정식 전환 시 평생 반값(얼리버드)','안내'],
+     ['비밀번호','********','본사에 재설정 요청']].map(r=>`
+   <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 4px;border-bottom:1px solid #F6F4EE">
+    <div><b style="font-size:14px">${r[0]}</b><div class="sm mut" style="margin-top:3px">${r[1]}</div></div>
+    <button class="btn ghost" style="min-height:38px;font-size:12px" onclick="toast('${r[2]} — 본사(${SHOP.tel})로 연결됩니다')">${r[2]}</button></div>`).join('')}
+  <div style="padding:16px 4px;border-bottom:1px solid #F6F4EE">
+   <b style="font-size:14px">데이터 연동</b>
+   <div class="sm mut" style="margin:3px 0 12px">키를 넣으면 데모값 대신 공식 데이터를 써요 — 없어도 모든 기능이 돌아가요</div>
+   <div class="sm" style="font-weight:700;margin-bottom:6px">기상청 API 키 <span class="xs mut" style="font-weight:400">공공데이터포털 → "기상청 단기예보" 활용신청(무료·즉시)</span></div>
+   <input id="kmakey" style="width:100%" placeholder="일반 인증키(Decoding) 붙여넣기" value="${sharedKeys().kma||''}">
+   <div class="sm" style="font-weight:700;margin:14px 0 6px">경매 시세 중계 주소 <span class="xs mut" style="font-weight:400">aT는 브라우저 직접 호출이 막혀 있어요 — tools/price-proxy.gs를 구글 Apps Script로 배포한 주소</span></div>
+   <input id="pricekey" style="width:100%" placeholder="https://script.google.com/macros/s/…/exec" value="${sharedKeys().price||''}">
+   ${KK.url?`<div class="sm" style="font-weight:700;margin:14px 0 6px">직원 열쇠 <span class="xs mut" style="font-weight:400">구글 시트 "꽃단 데이터" 설정 탭 B1의 값 — 넣으면 마감·발주가 모든 기기에서 공유돼요</span></div>
+   <input id="staffkey" style="width:100%" placeholder="직원 열쇠 붙여넣기" value="${KK.key||''}">`:''}
+   <button class="btn solid" style="margin-top:12px" onclick="saveKeys()">저장하고 연결 확인</button>
+   <span class="xs mut" id="keymsg" style="margin-left:10px">${sharedKeys().kma?'기상청 키 저장됨':''}${sharedKeys().price?' · 시세 중계 저장됨':''}${KK.on?' · 서버 연결됨':KK.url&&KK.key?' · 서버 확인 중':''}</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 4px;border-bottom:1px solid #F6F4EE">
+   <div><b style="font-size:14px">글자 크게</b><div class="sm mut" style="margin-top:3px">화면 전체를 15% 키워요 — 새벽시장에서도 잘 보이게</div></div>
+   <button class="btn ${store.get('bigfont')?'solid':'ghost'}" style="min-height:38px;font-size:12px" onclick="store.set('bigfont',!store.get('bigfont'));applyZoom();render()">${store.get('bigfont')?'켜짐':'꺼짐'}</button></div>
+  <button class="btn ghost" style="margin-top:18px" onclick="store.set('login',0);render()">로그아웃</button>
+ </div>`;
+ shell('settings',content,`<div class="phead"><h1 class="serif">설정</h1></div>`);
+}
+
+async function saveKeys(){
+ const k={kma:(document.getElementById('kmakey')?.value||'').trim(),price:(document.getElementById('pricekey')?.value||'').trim()};
+ saveSharedKeys(k);
+ const msg=document.getElementById('keymsg');
+ if(k.kma){
+  try{const r=await fetchKMA();applyKMA(r);toast(`기상청 연결 성공 — 지금 김천 ${r.t}°`);if(msg)msg.textContent='기상청 연결됨'}
+  catch(e){toast('기상청 키 확인 실패 — '+String(e.message||e).slice(0,40));if(msg)msg.textContent='기상청 키 확인 실패'}
+ }
+ if(k.price){
+  try{const n=await fetchPrices();toast(n?`경매 시세 ${n}개 품종군 연결됨`:'중계 응답에 시세가 없어요')}
+  catch(e){toast('시세 중계 연결 실패 — 주소를 확인해 주세요')}
+ }
+ if(KK.url){
+  const sk=(document.getElementById('staffkey')?.value||'').trim();
+  KK.key=sk;try{localStorage.setItem('kkotdan_staffkey',sk)}catch(e){}
+  if(sk){
+   try{const r=await kkPost({a:'hello'});
+    if(r.ok){KK.on=true;toast('서버 연결 성공 — 이제 기록이 모든 기기에서 공유돼요');KK.t=0;kkStart();kkPull()}
+    else toast('직원 열쇠가 맞지 않아요 — 시트 설정 탭 B1 확인');
+   }catch(e){toast('서버 연결 실패 — 잠시 후 다시')}
+  }
+ }
+ if(!k.kma&&!k.price)toast('키를 지웠어요 — 데모 데이터로 돌아갑니다');
+}
+
+/* ===== 새벽시장 모바일 (B-08~10) ===== */
+function renderMobile(name,arg){
+ const t=today();
+ if(name==='detail'){mDetail(arg);return}
+ if(name==='close'){mClose(arg);return}
+ if(name==='alerts'){mAlerts();return}
+ // B-08 홈
+ const rows=GROUPS.map(g=>{const f=forecast(g.id,t);const dec=myDecision(g.id,t);const st=status(g,f);return {g,f,dec,st}})
+  .sort((a,b)=>(a.dec?1:0)-(b.dec?1:0)||b.st[2]-a.st[2]);
+ const pend=pendingGroups();
+ const total=rows.reduce((s,r)=>s+r.f.mid,0);
+ const danger=rows.filter(r=>r.st[0]==='품절 위험'&&!r.dec).length;
+ app.innerHTML=`<div class="mwrap" style="display:block">
+  <div class="mtop"><div class="d">${new Date().toLocaleDateString('ko-KR',{month:'long',day:'numeric',weekday:'short'})} · ${WX.live?WX.t+'° '+WX.desc:CTX.weather}</div>
+  <h1>오늘 권장 ${fmtN(total)}단</h1></div>
+  <div class="msum">위험 ${danger} · 확정 ${GROUPS.length-pend.length}/${GROUPS.length} — 수정 마감 22:00</div>
+  ${rows.map(r=>`<button class="mrow ${r.st[0]==='품절 위험'&&!r.dec?'hot':''} ${r.dec?'done':''}" onclick="go('#/detail/${r.g.id}')">
+   <span><span class="nm">${r.g.nm}</span><br><span class="rg">${fmtN(r.f.low)}~${fmtN(r.f.high)}단</span></span>
+   <span class="mbadge ${r.st[0]==='품절 위험'&&!r.dec?'hot':''}">${r.dec?'확정 '+fmtN(r.dec.final):r.st[0]}</span></button>`).join('')}
+  <div class="moff">${new Date().toTimeString().slice(0,5)} 기준 예측 · 저장해 두면 인터넷 없이도 보여요</div>
+  ${pend.length?`<button class="mcta" onclick="go('#/detail/${pend[0].id}')">${danger?`위험 ${danger}건부터 확정하기`:`미확정 ${pend.length}건 확정하기`}</button>`:`<button class="mcta" onclick="go('#/close')">오늘 발주 끝 — 마감 기록으로</button>`}
+  <div class="mnav">
+   <button class="on">발주</button><button onclick="go('#/close')">마감 기록</button>
+   <button onclick="store.set('login',0);render()">로그아웃</button>
+  </div>
+ </div>`;
+}
+function mDetail(gid){
+ const g=GROUPS.find(x=>x.id===gid)||GROUPS[0];
+ const t=today();const f=forecast(g.id,t);const dec=myDecision(g.id,t);
+ const pend=pendingGroups();const idx=pend.findIndex(x=>x.id===g.id);
+ finalVal=dec?dec.final:f.mid;pickedReason=dec?dec.reason:'';
+ const st=status(g,f);
+ app.innerHTML=`<div class="mwrap mdetail" style="display:block">
+  <button class="back" onclick="go('#/')">←  ${g.nm}${st[0]!=='안정'?' · '+st[0]:''}</button>
+  <div class="range">${fmtN(f.low)}~${fmtN(f.high)}단</div>
+  <div class="sub">신뢰도 ${f.conf}% ${f.conf>=85?'높음':f.conf>=70?'보통':'참고용'} · 권장가 ${fmtN(f.price)}원</div>
+  <button class="mwhy" onclick="this.textContent='${f.reasons.join(' · ').replace(/'/g,'')}'">왜? — ${f.reasons[0]}  (펼치기)</button>
+  <div class="mstep">
+   <button onpointerdown="holdStart(-10)" onpointerup="holdEnd()" onpointerleave="holdEnd()" onclick="clickBump(-10)">−10</button>
+   <div class="val" id="mfinal">${finalVal}</div>
+   <button onpointerdown="holdStart(10)" onpointerup="holdEnd()" onpointerleave="holdEnd()" onclick="clickBump(10)">+10</button>
+  </div>
+  <div class="mhint">10단씩 조절 · 길게 누르면 50단씩</div>
+  <div class="mchips">${REASON_CHIPS.slice(0,2).map(c=>`<button class="${pickedReason===c?'on':''}" onclick="pickedReason='${c}';render?0:0;this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${c}</button>`).join('')}</div>
+  ${idx>=0&&pend[idx+1]?`<div class="mprog">확정하면 다음: ${pend[idx+1].nm} →  (남은 ${pend.length-1}건)</div>`:''}
+  <button class="mcta" onclick="confirmDecide('${g.id}')">${fmtN(finalVal)}단 확정</button>
+ </div>`;
+}
+function mClose(){
+ const t=today();
+ const pend=GROUPS.filter(g=>!closes().some(c=>c.date===t&&c.gid===g.id));
+ const g=pend[0];
+ if(!g){app.innerHTML=`<div class="mwrap" style="display:block"><div class="mtop"><h1>오늘 마감 끝</h1></div>
+  <div class="msum">기록률 ${recordRate()}% — 수고하셨어요</div>
+  <button class="mcta" onclick="go('#/')">발주 화면으로</button></div>`;return}
+ const dec=myDecision(g.id,t);
+ app.innerHTML=`<div class="mwrap" style="display:block">
+  <div class="mtop"><div class="d">오늘 마감 기록 (${GROUPS.length-pend.length+1}/${GROUPS.length})</div>
+  <h1>${g.nm}</h1><div class="d" style="margin-top:4px">입고 ${dec?fmtN(dec.final)+'단 (자동)':'확정 없음'}</div></div>
+  <div class="mfield"><label>실판매</label><input id="m_s" inputmode="numeric" placeholder="0"></div>
+  <div class="mfield"><label>폐기</label><input id="m_w" inputmode="numeric" placeholder="0"></div>
+  <div class="mfield"><label>결품 건수</label><input id="m_o" inputmode="numeric" placeholder="0"></div>
+  <button class="mcta" onclick="mSaveOne('${g.id}')">저장${pend[1]?' → 다음: '+pend[1].nm:''}</button>
+  <div class="mnav"><button onclick="go('#/')">발주</button><button class="on">마감 기록</button></div>
+ </div>`;
+}
+function mAlerts(){
+ const n=notis();
+ app.innerHTML=`<div class="mwrap" style="display:block">
+  <div class="mtop"><h1>알림</h1></div>
+  ${n.length?n.map(x=>`<button class="mrow" style="flex-direction:column;align-items:flex-start;gap:4px" onclick="go('${x.h}')">
+   <span class="nm" style="font-size:15px">${x.b}</span><span class="rg" style="font-size:12px;color:var(--ds)">${x.s}</span></button>`).join('')
+  :'<div class="moff">새 알림이 없어요</div>'}
+  <div class="mnav"><button onclick="go('#/')">발주</button><button onclick="go('#/close')">마감 기록</button><button class="on">알림</button></div>
+ </div>`;
+}
+function mSaveOne(gid){
+ const t=today();const dec=myDecision(gid,t);
+ const cs=closes().filter(c=>!(c.date===t&&c.gid===gid));
+ cs.push({date:t,gid,inq:dec?dec.final:0,
+  sold:parseInt(document.getElementById('m_s')?.value)||0,
+  waste:parseInt(document.getElementById('m_w')?.value)||0,
+  out:parseInt(document.getElementById('m_o')?.value)||0});
+ store.set('closes',cs);
+ toast('저장했어요');render();
+}
+
+/* ===== 오버레이 ===== */
+const dim=document.getElementById('dim'),confirmEl=document.getElementById('confirm'),toastEl=document.getElementById('toast');
+function openConfirm(title,desc,left,right,onRight){
+ confirmEl.innerHTML=`<div class="box"><h2>${title}</h2><div class="desc">${desc}</div>
+  <div class="btns"><button class="btn ghost pill" onclick="closeOverlays()">${left}</button>
+  <button class="btn solid pill" id="cfok">${right}</button></div></div>`;
+ dim.classList.add('on');confirmEl.classList.add('on');
+ document.getElementById('cfok').onclick=onRight;
+}
+function closeOverlays(){
+ confirmEl.classList.remove('on');dim.classList.remove('on');
+ document.getElementById('notipanel')?.classList.remove('on');
+}
+let toastTimer,undoFn=null;
+function toast(msg,undo){
+ undoFn=undo;
+ toastEl.innerHTML=msg+(undo?'<button class="undo" onclick="undoFn&&undoFn()">실행 취소</button>':'');
+ toastEl.classList.add('on');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('on'),undo?5000:2200);
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+applyZoom();
+render();
+</script>
+</body>
+</html>
